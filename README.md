@@ -1,0 +1,10 @@
+# Study Hubs
+
+Self-contained study apps for BIOL 1103 and BIOL 1203. Each hub is a single HTML file with no install or server needed.
+
+- [BIOL 1103 Study Hub](biol-1103-study-hub.html)
+- [BIOL 1203 Study Hub](biol-1203-study-hub.html)
+
+Open them online through GitHub Pages (see the repository's About link), or download a file and open it in any browser. Progress is stored in your browser's local storage, so it stays on the device you use.
+
+Both hubs share the same layout and engine; only the course data block differs. See [study-hub-rebuild-spec.md](study-hub-rebuild-spec.md) for how they are built.
