@@ -244,6 +244,11 @@ h3.rh{font-size:19px;margin-top:26px}
 .ejump button.done{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
 .nocontent{padding:14px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
 #qback{display:none!important}
+#guy{opacity:0;transform:translateY(24px);transition:opacity .3s,transform .3s;scale:1;right:14px;bottom:10px;display:flex;flex-direction:column;align-items:flex-end}#guy.show{opacity:1;transform:none}#guy.hop svg{animation:gjump .6s 2}
+.gbub{background:#fff;color:#15171b;font:600 13px/1.3 'Red Hat Text',sans-serif;padding:6px 10px;border-radius:12px 12px 2px 12px;margin-bottom:4px;box-shadow:0 4px 14px rgba(0,0,0,.4);max-width:180px}
+@media(max-width:700px){#guy svg{width:64px;height:75px}}
+.kh{font-size:13px;font-weight:600;margin:10px 0 2px}.kh.khok{color:var(--ok)}.kh.khbad{color:var(--bad)}.kl li{padding:3px 0}.kok{color:var(--ok)}.kno b{color:var(--bad);font-weight:600}.kno .hint{display:inline;font-size:13px}
+.bkrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .qnav button{white-space:nowrap;flex:none}#qnavTxt{flex:1;text-align:center}
 .lab .pin[disabled]{opacity:1}
 .lab .pin.lf>i{left:0;transform:none}
@@ -1241,7 +1246,24 @@ const cap=document.createElement('div');cap.style.cssText='font-size:13px;color:
 const norm=s=>String(s).toLowerCase().replace(/[−–—]/g,'-').replace(/[^a-z0-9+\-\/. ]/g,' ').replace(/\b(the|a|an)\b/g,' ').replace(/\s+/g,' ').trim();
 function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;const d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
 function fillOk(x,v){const u=norm(v).replace(/ and /g,' ').replace(/[,]/g,' ').replace(/\s+/g,' ');if(!u)return 0;for(const a of x.a){const t=norm(a).replace(/ and /g,' ');if(u===t||u.replace(/s$/,'')===t.replace(/s$/,''))return 1;if(t.length>=5&&lev(u,t)<=1)return .99}return 0}
-function keyHits(x,v){const u=' '+norm(v)+' ';return x.keys.map(alts=>alts.some(a=>{const t=norm(a);if(x.loose&&/^[a-z]{6,}$/.test(t)){const stem=t.slice(0,Math.max(5,t.length-3));if(new RegExp('(^|[^a-z])'+stem).test(u))return true}return new RegExp('(^|[^a-z0-9])'+t.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')+'($|[^a-z0-9])').test(u)}))}
+
+// ---------- v3.1: synonym-aware marking ----------
+const SYNG=[['increase','increases','increased','increasing','raise','raises','raised','rise','rises','elevate','elevates','elevated','boost','boosts','higher','more'],
+['decrease','decreases','decreased','decreasing','lower','lowers','lowered','reduce','reduces','reduced','drop','drops','fall','falls','less','diminish','diminishes'],
+['inhibit','inhibits','inhibited','block','blocks','blocked','suppress','suppresses','suppressed','prevent','prevents','stop','stops'],
+['stimulate','stimulates','stimulated','activate','activates','activated','trigger','triggers','triggered','promote','promotes','promoted'],
+['secrete','secretes','secreted','release','releases','released','produce','produces','produced','make','makes','made'],
+['red blood cell','red blood cells','rbc','rbcs','erythrocyte','erythrocytes','red cell','red cells'],
+['white blood cell','white blood cells','wbc','wbcs','leukocyte','leukocytes','leucocyte','leucocytes'],
+['blood vessel','blood vessels','vessel','vessels'],['kidney','kidneys','renal'],['liver','hepatic'],['heart','cardiac'],['lung','lungs','pulmonary'],
+['break down','breaks down','broken down','breakdown','digest','digests','digested'],['absorb','absorbs','absorbed','absorption','take up','uptake'],
+['carry','carries','carried','transport','transports','transported','move','moves'],['bind','binds','bound','attach','attaches','attached'],
+['contract','contracts','contracted','contraction','squeeze','squeezes'],['relax','relaxes','relaxed','relaxation'],
+['oxygen','o2'],['carbon dioxide','co2'],['sodium','na+','na'],['potassium','k+','k'],['calcium','ca2+','ca'],['hydrogen ion','hydrogen ions','h+'],['antidiuretic hormone','adh','vasopressin']];
+const SYN={};SYNG.forEach(g=>g.forEach(w=>SYN[w]=g[0]));
+const SYNRE=new RegExp('(^|[^a-z0-9+])('+Object.keys(SYN).sort((a,b)=>b.length-a.length).map(w=>w.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')).join('|')+')(?=$|[^a-z0-9+])','g');
+function canon(v){let t=norm(v).replace(SYNRE,(m,p,w)=>p+SYN[w]);return t.split(' ').map(w=>w.length>4&&/[^s]s$/.test(w)?w.slice(0,-1):w).join(' ')}
+function keyHits(x,v){const u=' '+canon(v)+' ';return x.keys.map(alts=>alts.some(a=>{const t=canon(a);if(x.loose&&/^[a-z]{6,}$/.test(t)){const stem=t.slice(0,Math.max(5,t.length-3));if(new RegExp('(^|[^a-z])'+stem).test(u))return true}return new RegExp('(^|[^a-z0-9])'+t.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')+'($|[^a-z0-9])').test(u)}))}
 function check(conf,timeout){const x=Q.order[Q.i];let s=0,detail='';
 if(Q.nofb){const r=scoreNF(x,timeout);if(r.err){$('err').textContent=r.err;return}Q.checked=true;$('err').textContent='';Q.rec.push({x,s:r.s,conf:null,ok:r.s>=.75});markSeen([x.id]);if(x.stnId&&!Q.stSeen.has(x.stnId)){Q.stSeen.add(x.stnId);markSeen([x.stnId])}next();return}
 if(x.opts){if(Q.picked<0&&!timeout){$('err').textContent='Pick an answer first';return}s=Q.picked>=0&&x.opts[Q.picked].c?1:0}
@@ -1267,7 +1289,7 @@ if(!ok&&Q.mode!=='quick'&&!x.isFu&&!x.stn&&x.fus&&x.fus.length){const f=x.fus.fi
 feedback(x,r,detail)}
 function correctText(x){if(x.opts)return x.opts.find(o=>o.c).t;if(x.t==='fill')return x.a[0];if(x.t==='order')return x.items.join(' → ');if(x.t==='label')return x.target;return''}
 function feedback(x,r,detail){const fb=$('fb');const ok=r.ok;let h='';
-if(x.t==='typed'){const got=x.hits.filter(Boolean).length;h+=`<p class="res">${r.s>=1?'Full marks':r.s>0?'Part marks':'No key points found'}: ${got} of ${x.need} key points (${Math.round(r.s*100)}%).</p><ul class="keys">${x.keys.map((k,i)=>`<li>${x.hits[i]?'✓':'✗'} ${esc(k[0])}</li>`).join('')}</ul><div class="box"><b>Model answer:</b> ${esc(x.e)}</div><div class="row" id="self" style="margin:0 0 10px"><span class="hint" style="margin:0">Mark it yourself:</span><button class="ghost small" type="button" data-v="1">Full</button><button class="ghost small" type="button" data-v=".5">Half</button><button class="ghost small" type="button" data-v="0">None</button></div>`}
+if(x.t==='typed'){const got=x.hits.filter(Boolean).length;h+=`<p class="res">${r.s>=1?'Full marks':r.s>0?'Part marks':'No key points found'}: ${got} of ${x.need} key points (${Math.round(r.s*100)}%).</p>${x.hits.some(Boolean)?`<p class="kh ok">You covered</p><ul class="keys kl">${x.keys.map((k,i)=>x.hits[i]?`<li class="kok">✓ ${esc(k[0])}</li>`:'').join('')}</ul>`:''}${x.hits.some(h=>!h)?`<p class="kh bad">Missing (any one of these words counts)</p><ul class="keys kl">${x.keys.map((k,i)=>x.hits[i]?'':`<li class="kno">✗ <b>${esc(k[0])}</b>${k.length>1?` <span class="hint">or ${k.slice(1,5).map(esc).join(' / ')}</span>`:''}</li>`).join('')}</ul>`:''}<div class="box"><b>Model answer:</b> ${esc(x.e)}</div><div class="row" id="self" style="margin:0 0 10px"><span class="hint" style="margin:0">Mark it yourself:</span><button class="ghost small" type="button" data-v="1">Full</button><button class="ghost small" type="button" data-v=".5">Half</button><button class="ghost small" type="button" data-v="0">None</button></div>`}
 else{let msg=ok?'Correct.':'Not quite. The answer is: '+correctText(x)+'.';if(x.t==='order'&&!ok)msg='Not quite: '+x.posOk+' of '+x.items.length+' steps in the right place. Correct order: '+correctText(x)+'.';if(ok&&r.conf==='guess')msg+=' Lucky guess, so it will come back to make sure.';if(!ok&&r.conf==='sure')msg+=' You were sure, so this is a misconception worth fixing first.';h+=`<p class="res" style="color:${ok?'var(--ok)':'var(--bad)'}">${esc(msg)}</p>`;if(detail)h+=`<p class="hint">${esc(detail)}</p>`}
 fb.innerHTML=h;
 if(x.t==='typed'){fb.querySelectorAll('#self button').forEach(b=>b.onclick=()=>{r.s=+b.dataset.v;r.ok=r.s>=.75;r.self=true;fb.querySelectorAll('#self button').forEach(c=>c.classList.toggle('sel',c===b));fb.querySelector('.res').textContent='Your mark: '+Math.round(r.s*100)+'%.'})}
@@ -1662,6 +1684,29 @@ j.onclick=e=>{const b=e.target.closest('button');if(b)qs[+b.dataset.k].scrollInt
 function calcChips(){$('calcTypes').innerHTML=CALCTYPES.map(([k,l])=>`<button type="button" class="chip" data-c="${k}" aria-pressed="${k===cType}">${esc(l)}</button>`).join('')}
 calcChips();
 {const _oc=openCalc;openCalc=function(){calcChips();if(!CALCTYPES.length){PAGES.forEach(k=>$(k).hidden=true);$('calc').hidden=false;$('calcQ').textContent='';$('calcSteps').innerHTML='<p class="nocontent">No calculation problems for this course yet.</p>';$('calcCheck').disabled=true;return}_oc()}}
+
+// ---------- v3.1: progress backup (export / import) ----------
+function bkKeys(){const out=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(COURSE.key))out.push(k)}return out}
+function bkHTML(){return`<h3 class="rh">Back up or move your progress</h3><p class="hint">Progress is saved in this browser only. Export it to a file, then import that file on another device or browser to carry on.</p><div class="bkrow"><button class="go small" type="button" id="bkExp">Export progress</button><label class="ghost small" style="display:inline-flex;align-items:center;padding:6px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;min-height:36px">Import progress<input type="file" id="bkFile" accept=".json,application/json" hidden></label></div><p class="note" id="bkMsg"></p>`}
+function bkWire(){$('bkExp').onclick=()=>{const data={app:'study-hub',course:COURSE.key,code:COURSE.code,date:new Date().toISOString(),v:1,items:{}};bkKeys().forEach(k=>data.items[k]=localStorage.getItem(k));const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=COURSE.key+'-progress-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);$('bkMsg').textContent='Saved '+Object.keys(data.items).length+' items to '+a.download+'.'};
+$('bkFile').onchange=async()=>{const f=$('bkFile').files[0];if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(e){$('bkMsg').textContent='That file is not a Study Hub backup.';return}
+if(!d||d.app!=='study-hub'||!d.items){$('bkMsg').textContent='That file is not a Study Hub backup.';return}
+if(d.course!==COURSE.key){$('bkMsg').textContent='That backup is for '+(d.code||d.course)+', not '+COURSE.code+'.';return}
+const n=Object.keys(d.items).length;$('bkMsg').innerHTML=`Replace the progress in this browser with the backup from ${esc(String(d.date||'').slice(0,10))} (${n} items)? <button class="danger small" type="button" id="bkYes">Yes, replace</button> <button class="ghost small" type="button" id="bkNo">Cancel</button>`;
+$('bkNo').onclick=()=>{$('bkMsg').textContent='';$('bkFile').value=''};
+$('bkYes').onclick=()=>{bkKeys().forEach(k=>localStorage.removeItem(k));Object.entries(d.items).forEach(([k,v])=>{if(k.startsWith(COURSE.key))try{localStorage.setItem(k,v)}catch(e){}});$('bkMsg').textContent='Imported. Reloading…';setTimeout(()=>location.reload(),600)}}}
+{const _sp=setPage;setPage=function(){_sp();$('setBody').insertAdjacentHTML('beforeend',bkHTML());bkWire()}}
+
+// ---------- v3.1: lab-coat scientist mascot (shows only at key moments) ----------
+const SCI=(e)=>{const mouth={happy:'M-10 6 Q0 16 10 6',idle:'M-7 8 Q0 11 7 8',sad:'M-8 12 Q0 4 8 12'}[e];
+const eyes=e==='happy'?'<path d="M-15 -4 Q-10 -10 -5 -4 M5 -4 Q10 -10 15 -4" stroke="#1b1b1b" stroke-width="3" fill="none" stroke-linecap="round"/>':'<circle cx="-10" cy="-4" r="4.5" fill="#1b1b1b"/><circle cx="10" cy="-4" r="4.5" fill="#1b1b1b"/><circle cx="-8.5" cy="-5.5" r="1.5" fill="#fff"/><circle cx="11.5" cy="-5.5" r="1.5" fill="#fff"/>';
+return`<svg viewBox="-60 -70 120 140" width="92" height="107" aria-hidden="true"><path d="M-30 30 Q-34 66 -26 68 L26 68 Q34 66 30 30 Q0 18 -30 30Z" fill="#f4f6f8" stroke="#c9d1da" stroke-width="2"/><path d="M0 26 L0 68" stroke="#c9d1da" stroke-width="2"/><rect x="10" y="40" width="10" height="12" rx="2" fill="#e07a4f"/>${e==='happy'?'<path d="M-30 40 L-46 16" stroke="#f6c9a3" stroke-width="7" stroke-linecap="round"/>':''}<circle r="32" fill="#f6c9a3"/><path d="M-32 -6 Q-34 -40 0 -40 Q34 -40 32 -6 Q22 -24 0 -26 Q-20 -24 -32 -6Z" fill="#3b2a20"/><g stroke="#e07a4f" stroke-width="3" fill="rgba(255,255,255,.25)"><circle cx="-11" cy="-4" r="9"/><circle cx="11" cy="-4" r="9"/><path d="M-2 -4 L2 -4"/></g>${eyes}${e==='sad'?'<path d="M-16 -15 L-6 -19 M16 -15 L6 -19" stroke="#1b1b1b" stroke-width="2.5" stroke-linecap="round"/>':''}<path d="${mouth}" stroke="#1b1b1b" stroke-width="3" fill="${e==='happy'?'#c0392b':'none'}" stroke-linecap="round"/>${e!=='sad'?'<circle cx="-20" cy="6" r="4" fill="#ff8fa3" opacity=".6"/><circle cx="20" cy="6" r="4" fill="#ff8fa3" opacity=".6"/>':'<path d="M30 -30 q4 8 0 10 q-4 -2 0 -10" fill="#7fc8ff"/>'}${e==='happy'?'<text x="34" y="-40" font-size="18">✨</text>':''}</svg>`};
+let sciT=null,streak=0;
+guyMood=function(m,ms,msg){const g=$('guy');if(!g||!P.guy)return;const e=m==='sad'?'sad':m==='cheer'||m==='wave'?'happy':'idle';
+g.innerHTML=(msg?`<div class="gbub">${esc(msg)}</div>`:'')+SCI(e);g.className='show'+(e==='happy'?' hop':'');clearTimeout(sciT);sciT=setTimeout(()=>{g.className=''},ms||2600)};
+guyReact=function(ok){if(ok===true){streak++;if(streak>0&&streak%5===0)guyMood('cheer',2600,streak+' in a row!')}else if(ok===false){streak=0;const last=Q&&Q.rec&&Q.rec[Q.rec.length-1];if(last&&last.conf==='sure')guyMood('sad',3000,'Tricky one. It will come back.')}};
+guyWave=function(){guyMood('wave',3200,'New best!')};
+{const _b4=begin;begin=function(l,m){streak=0;_b4(l,m)}}
 
 setup();
 }
