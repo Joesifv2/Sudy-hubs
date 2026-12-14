@@ -103,9 +103,9 @@ const ROWS=[
 ['Head of the femur and acetabulum of the hip bone','synovial',['ball and socket'],['circumduction','rotation','angular']],
 ['Adjacent carpal bones (intercarpal)','synovial',['gliding'],['very little']],
 ['Adjacent tarsal bones (intertarsal)','synovial',['gliding'],['very little']],
-['Sternum and clavicle','synovial',['gliding'],['very little']],
+['Sternum and clavicle (sternoclavicular)','synovial',['gliding','saddle'],['very little','angular','circumduction'],0,'Lab 9 lists this as gliding; most textbooks call it a shallow saddle joint. Either answer is accepted.'],
 ['Acromion of the scapula and clavicle','synovial',['gliding'],['very little']]];
-const BYNAME=[['Fibrous','Suture','None (synarthrotic)','Between skull bones'],['Fibrous','Syndesmosis','Very little (amphiarthrotic)','Distal tibia and fibula; radius and ulna shafts'],['Fibrous','Gomphosis','None (synarthrotic)','Teeth in the maxilla and mandible'],['Cartilaginous','Synchondrosis','None (synarthrotic)','Epiphyseal plate; ribs 2–7 and costal cartilage'],['Cartilaginous','Symphysis','Very little (amphiarthrotic)','Pubic bones; intervertebral discs'],['Synovial','Gliding','Gliding (closest listed term: very little)','Carpals, tarsals, sternum and clavicle, scapula and clavicle'],['Synovial','Hinge','Angular, one plane (flexion/extension)','Elbow, knee, phalanges'],['Synovial','Pivot','Rotation only','Atlas and dens of axis; proximal radius and ulna'],['Synovial','Condyloid (ellipsoidal)','Angular and circumduction','Radius and carpals; metacarpals and phalanges (not thumb)'],['Synovial','Saddle','Angular and circumduction','Thumb metacarpal and trapezium'],['Synovial','Ball and socket','Angular, rotation and circumduction','Shoulder and hip only']];
+const BYNAME=[['Fibrous','Suture','None (synarthrotic)','Between skull bones'],['Fibrous','Syndesmosis','Very little (amphiarthrotic)','Distal tibia and fibula; radius and ulna shafts'],['Fibrous','Gomphosis','None (synarthrotic)','Teeth in the maxilla and mandible'],['Cartilaginous','Synchondrosis','None (synarthrotic)','Epiphyseal plate; ribs 2–7 and costal cartilage'],['Cartilaginous','Symphysis','Very little (amphiarthrotic)','Pubic bones; intervertebral discs'],['Synovial','Gliding','Gliding (closest listed term: very little)','Carpals, tarsals, scapula and clavicle; Lab 9 also lists sternum and clavicle'],['Synovial','Hinge','Angular, one plane (flexion/extension)','Elbow, knee, phalanges'],['Synovial','Pivot','Rotation only','Atlas and dens of axis; proximal radius and ulna'],['Synovial','Condyloid (ellipsoidal)','Angular and circumduction','Radius and carpals; metacarpals and phalanges (not thumb)'],['Synovial','Saddle','Angular and circumduction','Thumb metacarpal and trapezium; textbooks also list sternum and clavicle'],['Synovial','Ball and socket','Angular, rotation and circumduction','Shoulder and hip only']];
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),cap=s=>s[0].toUpperCase()+s.slice(1);
 const norm=s=>String(s).toLowerCase().replace(/&/g,' and ').replace(/[–—-]/g,' ').replace(/[^a-z ]/g,' ').split(/\s+/).filter(w=>w&&!['the','a','joint','an','movement','movements'].includes(w)).join(' ');
 const lev=(a,b)=>{const m=a.length,n=b.length;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=c}return p[n]};
@@ -113,11 +113,11 @@ const tol=l=>l>=6?2:l>=4?1:0;
 const SYNN={};for(const k in SYN)SYNN[norm(k)]=SYN[k];
 const resolve=(v,terms)=>{const n=norm(v);if(!n)return null;if(terms.includes(SYNN[n]))return SYNN[n];let best=null,bd=99;for(const t of terms){const x=norm(t),d=lev(n,x);if(d<bd&&d<=tol(x.length)){bd=d;best=t}}return best};
 const ACC=r=>[[r[1]],r[2],r[3]];
-const nameTxt=r=>r[2]==CO?'Ellipsoidal (condyloid)':cap(r[2][0]);
+const nameTxt=r=>r[2]==CO?'Ellipsoidal (condyloid)':r[2].length>1?r[2].map(cap).join(' or '):cap(r[2][0]);
 const moveTxt=r=>cap(r[3][0])+(r[3].length>1?` <span class="ans">(also accepted: ${r[3].slice(1).join(', ')})</span>`:'');
 const KEY=r=>[cap(r[1]),nameTxt(r),moveTxt(r)];
 const th=`<thead><tr><th>Description<small>structures on either side of the joint</small></th>${COLS.map(c=>`<th>${c[0]}<small>${c[1]}</small></th>`).join('')}</tr></thead>`;
-$('#refs').innerHTML=`<table class="stack ex">${th}<tbody>${ROWS.map(r=>`<tr><td>${esc(r[0])}${r[4]?'<span class="tag">exam</span>':''}</td>${KEY(r).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+$('#refs').innerHTML=`<table class="stack ex">${th}<tbody>${ROWS.map(r=>`<tr><td>${esc(r[0])}${r[4]?'<span class="tag">exam</span>':''}${r[5]?`<div class="ans">${esc(r[5])}</div>`:''}</td>${KEY(r).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 $('#byname').innerHTML=`<table class="stack"><thead><tr><th>Type</th><th>Name</th><th>Movement</th><th>Where</th></tr></thead><tbody>${BYNAME.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 // grading one cell: returns {ok, term}
 const grade=(v,j,r)=>{const t=resolve(v,COLS[j][2]);return{term:t,ok:!!t&&ACC(r)[j].includes(t)}};
@@ -147,7 +147,7 @@ $('#fchips').onclick=e=>{const k=e.target.dataset?.k;if(!k)return;fset=k;chipsF(
 $('#freset').onclick=()=>drawF(true);
 const fillCheck=reveal=>{let ok=0,tot=0;document.querySelectorAll('#ftable .fix').forEach(x=>x.remove());
  sheet.forEach((r,i)=>{const k=KEY(r);COLS.forEach((c,j)=>{const el=$(`#f-${i}-${j}`);tot++;
-  if(reveal){el.value=j==1?nameTxt(r):j==2?r[3][0]:r[1];el.className='';return}
+  if(reveal){el.value=j==1?nameTxt(r).replace(/<[^>]+>/g,''):j==2?r[3][0]:r[1];el.className='';return}
   const g=grade(el.value,j,r);el.className=g.ok?'ok':'bad';if(g.ok)ok++;else el.insertAdjacentHTML('afterend',`<span class="fix">${el.value.trim()&&!g.term?'Not a listed term. ':''}${k[j]}</span>`)})});
  const f=$('#fres');if(reveal){f.className='fb';f.textContent='Answers filled in. Press Clear to try the same rows again.'}else{f.className='fb '+(ok==tot?'ok':'bad');f.textContent=ok==tot?`All ${tot} boxes correct.`:`${ok} of ${tot} boxes correct. Corrections are in red under each box.`}};
 $('#fcheck').onclick=()=>fillCheck(false);$('#fshow').onclick=()=>fillCheck(true);
