@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joint classifications</title>
+<meta name="claude:search" content="A joint study worksheet in the same layout as an anatomy exam question: each row names the structures on either side of a joint, and you give its structural type, its specific name and the movement it allows, using only the listed terms. A full study-guide table sits at the top; below, a one-row-at-a-time quiz and a blank worksheet mode check typed answers with forgiving spelling.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1428);--ink:light-dark(#141b2d,#e9eefb);--mut:light-dark(#56607a,#9fabc8);--band:#14306b;--pale:light-dark(#eaf0fb,#15224a);--line:light-dark(#d3dcef,#26345e);--acc:#ff6b4a;--ok:light-dark(#137a3a,#5fd38d);--okbg:light-dark(#e3f6ea,#123524);--bad:light-dark(#c0272d,#ff8a8f);--badbg:light-dark(#fde8e8,#3a1519)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+header{background:var(--band);color:#fff;padding:36px 16px 28px}
+header div,main,nav div{max-width:1100px;margin:auto}
+header h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+header p{margin:10px 0 0;max-width:62ch;color:#cdd8f3}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav div{display:flex;gap:6px;padding:8px 16px;overflow-x:auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px}
+nav a:hover{background:var(--pale)}
+main{padding:0 16px 60px}
+section{padding-top:36px}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:6px}
+h3{font-size:21px;margin:26px 0 8px}
+.sub{color:var(--mut);margin:0 0 6px}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th{text-align:left;background:var(--pale);font-weight:600;padding:9px 10px}
+td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+.mode{background:var(--pale);border-radius:14px;padding:20px 16px;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--band);background:var(--bg);color:var(--ink);cursor:pointer}
+:root[data-theme=dark] button,:root:not([data-theme=light]) button{border-color:light-dark(var(--band),#6f8ad6)}
+button.on,button.pri{background:var(--band);color:#fff;border-color:var(--band)}
+button.acc{background:var(--acc);border-color:var(--acc);color:#1b0b05}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=text]{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input.ok{border-color:var(--ok);background:var(--okbg)}input.bad{border-color:var(--bad);background:var(--badbg)}
+.fix{display:block;font-size:13px;color:var(--bad);margin-top:3px}
+.card{background:var(--bg);border-radius:12px;padding:20px 18px;border:1px solid var(--line)}
+.qn{color:var(--mut);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.qt{font:600 clamp(20px,3vw,26px)/1.25 Archivo,sans-serif;margin:10px 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.row input{flex:1 1 220px}
+.fb{margin-top:12px;font-weight:600;min-height:1.5em}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.score{font:800 22px Archivo,sans-serif}
+.bar{height:8px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+label.tg{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+label.tg input{width:20px;height:20px}
+.fill td{padding:6px}
+.note{font-size:14px;color:var(--mut)}
+th small{display:block;font-weight:400;font-size:13px;color:var(--mut);margin-top:4px;text-transform:none}
+.ex th{vertical-align:top}.ex td:first-child{font-weight:400}
+.ans{font-size:13px;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;background:var(--acc);color:#1b0b05;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:6px}
+.qgrid label{font-weight:600;font-size:14px}.qgrid small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut);font-weight:400}.stack td:empty{display:none}.fill.stack td{padding-inline-start:0}.fill.stack td::before{float:none;display:block;margin:0;width:auto}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header><div><h1>Joints: type, name and movement</h1><p>Set up like the exam question. For each pair of structures, give the structural type, the specific name of the joint, and the movement it allows, using only the listed terms and only one per box.</p></div></header>
+<nav><div><a href="#ref">Study guide</a><a href="#quiz">Quiz me</a><a href="#fill">Fill in the table</a></div></nav>
+<main>
+<section id="ref"><h2>Study guide</h2><p class="sub">Rows marked <span class="tag">exam</span> are the ones from your quiz. Where the "also accepted" note appears, the joint allows more than one listed movement.</p><div id="refs"></div>
+<h3>By joint name</h3><p class="sub">The same answers grouped the way Lab 9 groups them.</p><div id="byname"></div></section>
+<section id="quiz"><h2>Quiz me</h2><p class="sub">One joint at a time. Type one term in each box. Capitals and small typos are forgiven, but the answer has to be one of the listed terms.</p>
+<div class="mode"><div class="chips" id="qchips"></div><div class="card" id="qcard"></div></div></section>
+<section id="fill"><h2>Fill in the whole table from scratch</h2><p class="sub">A blank worksheet like the exam. Fill in every box, then press Check.</p>
+<div class="mode"><div class="chips" id="fchips"></div><div id="ftable"></div>
+<div class="row"><button class="pri" id="fcheck">Check my table</button><button id="fshow">Show answers</button><button id="freset">Clear</button></div><div class="fb" id="fres"></div></div></section>
+</main>
+<script>{
+const TYPES=['fibrous','cartilaginous','synovial'];
+const NAMES=['ball and socket','gliding','symphysis','synchondrosis','syndesmosis','hinge','gomphosis','condyloid','ellipsoidal','suture','saddle','pivot'];
+const MOVES=['none','very little','angular','rotation','circumduction'];
+const COLS=[['Type','fibrous, cartilaginous, or synovial',TYPES],['Name','ball and socket, gliding, symphysis, synchondrosis, syndesmosis, hinge, gomphosis, condyloid, ellipsoidal, suture, saddle, pivot',NAMES],['Movements allowed','none, very little, angular, rotation, circumduction',MOVES]];
+const SYN={plane:'gliding',planar:'gliding',condylar:'condyloid',ellipsoid:'ellipsoidal','ball socket':'ball and socket',ball:'ball and socket','ball &amp; socket':'ball and socket',immovable:'none','no movement':'none',no:'none',immobile:'none','slightly movable':'very little','slightly moveable':'very little',slight:'very little',little:'very little','very slight':'very little',rotate:'rotation',rotational:'rotation',circumduct:'circumduction',fibrou:'fibrous',cartilage:'cartilaginous'};
+const CO=['condyloid','ellipsoidal'];
+// [description, type, names accepted, moves accepted (first = key), exam?]
+const ROWS=[
+['Parietal bone and temporal bone','fibrous',['suture'],['none'],1],
+['Distal tibial epiphysis and epiphyseal plate','cartilaginous',['synchondrosis'],['none','very little'],1],
+['Proximal radius and ulna','synovial',['pivot'],['rotation'],1],
+['Tibia and fibula (distal end)','fibrous',['syndesmosis'],['very little'],1],
+['Between adjacent pubic bones','cartilaginous',['symphysis'],['very little'],1],
+['Distal radius and carpal bones (lunate and scaphoid)','synovial',CO,['circumduction','angular'],1],
+['Wisdom tooth and mandible','fibrous',['gomphosis'],['none'],1],
+['First metacarpal (of the thumb) and trapezium (carpal bone)','synovial',['saddle'],['angular','circumduction'],1],
+['Frontal bone and parietal bone','fibrous',['suture'],['none']],
+['Left and right parietal bones','fibrous',['suture'],['none']],
+['Upper molar and maxilla','fibrous',['gomphosis'],['none']],
+['Shafts of the radius and ulna (interosseous membrane)','fibrous',['syndesmosis'],['very little']],
+['Epiphysis and diaphysis of a growing femur','cartilaginous',['synchondrosis'],['none','very little']],
+['Anterior end of ribs 2–7 and their costal cartilage','cartilaginous',['synchondrosis'],['none','very little']],
+['Bodies of adjacent vertebrae (intervertebral disc)','cartilaginous',['symphysis'],['very little']],
+['Atlas (C1) and dens of the axis (C2)','synovial',['pivot'],['rotation']],
+['Humerus and ulna (elbow)','synovial',['hinge'],['angular']],
+['Femur and tibia (knee)','synovial',['hinge'],['angular']],
+['Proximal and middle phalanges of a finger','synovial',['hinge'],['angular']],
+['Metacarpal and proximal phalanx of the index finger (knuckle)','synovial',CO,['circumduction','angular']],
+['Head of the humerus and glenoid cavity of the scapula','synovial',['ball and socket'],['circumduction','rotation','angular']],
+['Head of the femur and acetabulum of the hip bone','synovial',['ball and socket'],['circumduction','rotation','angular']],
+['Adjacent carpal bones (intercarpal)','synovial',['gliding'],['very little']],
+['Adjacent tarsal bones (intertarsal)','synovial',['gliding'],['very little']],
+['Sternum and clavicle','synovial',['gliding'],['very little']],
+['Acromion of the scapula and clavicle','synovial',['gliding'],['very little']]];
+const BYNAME=[['Fibrous','Suture','None (synarthrotic)','Between skull bones'],['Fibrous','Syndesmosis','Very little (amphiarthrotic)','Distal tibia and fibula; radius and ulna shafts'],['Fibrous','Gomphosis','None (synarthrotic)','Teeth in the maxilla and mandible'],['Cartilaginous','Synchondrosis','None (synarthrotic)','Epiphyseal plate; ribs 2–7 and costal cartilage'],['Cartilaginous','Symphysis','Very little (amphiarthrotic)','Pubic bones; intervertebral discs'],['Synovial','Gliding','Gliding (closest listed term: very little)','Carpals, tarsals, sternum and clavicle, scapula and clavicle'],['Synovial','Hinge','Angular, one plane (flexion/extension)','Elbow, knee, phalanges'],['Synovial','Pivot','Rotation only','Atlas and dens of axis; proximal radius and ulna'],['Synovial','Condyloid (ellipsoidal)','Angular and circumduction','Radius and carpals; metacarpals and phalanges (not thumb)'],['Synovial','Saddle','Angular and circumduction','Thumb metacarpal and trapezium'],['Synovial','Ball and socket','Angular, rotation and circumduction','Shoulder and hip only']];
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),cap=s=>s[0].toUpperCase()+s.slice(1);
+const norm=s=>String(s).toLowerCase().replace(/&/g,' and ').replace(/[–—-]/g,' ').replace(/[^a-z ]/g,' ').split(/\s+/).filter(w=>w&&!['the','a','joint','an','movement','movements'].includes(w)).join(' ');
+const lev=(a,b)=>{const m=a.length,n=b.length;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=c}return p[n]};
+const tol=l=>l>=6?2:l>=4?1:0;
+const SYNN={};for(const k in SYN)SYNN[norm(k)]=SYN[k];
+const resolve=(v,terms)=>{const n=norm(v);if(!n)return null;if(terms.includes(SYNN[n]))return SYNN[n];let best=null,bd=99;for(const t of terms){const x=norm(t),d=lev(n,x);if(d<bd&&d<=tol(x.length)){bd=d;best=t}}return best};
+const ACC=r=>[[r[1]],r[2],r[3]];
+const nameTxt=r=>r[2]==CO?'Ellipsoidal (condyloid)':cap(r[2][0]);
+const moveTxt=r=>cap(r[3][0])+(r[3].length>1?` <span class="ans">(also accepted: ${r[3].slice(1).join(', ')})</span>`:'');
+const KEY=r=>[cap(r[1]),nameTxt(r),moveTxt(r)];
+const th=`<thead><tr><th>Description<small>structures on either side of the joint</small></th>${COLS.map(c=>`<th>${c[0]}<small>${c[1]}</small></th>`).join('')}</tr></thead>`;
+$('#refs').innerHTML=`<table class="stack ex">${th}<tbody>${ROWS.map(r=>`<tr><td>${esc(r[0])}${r[4]?'<span class="tag">exam</span>':''}</td>${KEY(r).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+$('#byname').innerHTML=`<table class="stack"><thead><tr><th>Type</th><th>Name</th><th>Movement</th><th>Where</th></tr></thead><tbody>${BYNAME.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+// grading one cell: returns {ok, term}
+const grade=(v,j,r)=>{const t=resolve(v,COLS[j][2]);return{term:t,ok:!!t&&ACC(r)[j].includes(t)}};
+const shuf=a=>{a=a.slice();for(let i=a.length;i-->1;){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// quiz
+let qset='all',deck=[],pos=0,res=[];
+const pool=()=>qset=='exam'?ROWS.filter(r=>r[4]):qset=='new'?ROWS.filter(r=>!r[4]):ROWS;
+const start=l=>{deck=l||shuf(pool());pos=0;res=deck.map(()=>null);drawQ()};
+const chipsQ=()=>{$('#qchips').innerHTML=[['all','All joints'],['exam','Exam rows only'],['new','New rows only']].map(([k,l])=>`<button data-k="${k}" class="${k==qset?'on':''}">${l}</button>`).join('')};
+$('#qchips').onclick=e=>{const k=e.target.dataset?.k;if(!k)return;qset=k;chipsQ();start()};
+const drawQ=()=>{const c=$('#qcard');const cells=res.filter(Boolean).reduce((a,r)=>a+r.g.filter(x=>x.ok).length,0),done=res.filter(Boolean).length;
+ if(pos>=deck.length){const tot=deck.length*3,miss=deck.filter((r,i)=>!res[i]||res[i].g.some(x=>!x.ok));c.innerHTML=`<div class="score">${cells} / ${tot} boxes correct</div><div class="bar"><i style="width:${cells/tot*100}%"></i></div><p>${miss.length?miss.length+' joint'+(miss.length>1?'s':'')+' to review: '+miss.map(r=>esc(r[0])).join(' · '):'Perfect round.'}</p><div class="row"><button id="qback">Back</button>${miss.length?'<button class="acc" id="qmiss">Retry the ones I missed</button>':''}<button class="pri" id="qnew">New round</button></div>`;
+  $('#qback').onclick=()=>{pos=deck.length-1;drawQ()};$('#qnew').onclick=()=>start();if(miss.length)$('#qmiss').onclick=()=>start(shuf(miss));return}
+ const r=deck[pos],s=res[pos],k=KEY(r);
+ c.innerHTML=`<div class="qn"><span>Joint ${pos+1} of ${deck.length}</span><span>${cells} of ${done*3} boxes right so far</span></div><div class="bar"><i style="width:${done/deck.length*100}%"></i></div><div class="qt">${esc(r[0])}</div><form id="qf"><div class="qgrid">${COLS.map((col,j)=>`<div><label for="q${j}">${col[0]}<small>${col[1]}</small></label><input type="text" id="q${j}" autocomplete="off" autocapitalize="off" spellcheck="false" ${s?`disabled class="${s.g[j].ok?'ok':'bad'}" value="${esc(s.v[j])}"`:''}>${s&&!s.g[j].ok?`<span class="fix">${s.v[j].trim()&&!s.g[j].term?'Not one of the listed terms. ':''}Answer: ${k[j]}</span>`:''}</div>`).join('')}</div><div class="row"><button class="pri" ${s?'disabled':''}>Check</button></div></form><div class="fb ${s?(s.g.every(x=>x.ok)?'ok':'bad'):''}">${s?(s.g.every(x=>x.ok)?'All three correct.':s.g.filter(x=>x.ok).length+' of 3 correct.'):''}</div><div class="row"><button id="qprev" ${pos?'':'disabled'}>Back</button><button id="qskip" ${s?'disabled':''}>Show answer</button><button class="acc" id="qnext">${s?'Next':'Skip'}</button></div>`;
+ const mark=v=>{res[pos]={v,g:v.map((x,j)=>grade(x,j,r))};drawQ();$('#qnext').focus()};
+ $('#qf').onsubmit=e=>{e.preventDefault();const v=[0,1,2].map(j=>$('#q'+j).value);if(v.some(x=>x.trim()))mark(v)};
+ $('#qskip').onclick=()=>mark(['','','']);$('#qprev').onclick=()=>{pos--;drawQ()};$('#qnext').onclick=()=>{pos++;drawQ();$('#q0')?.focus({preventScroll:true})};
+ if(!s)$('#q0').focus({preventScroll:true})};
+chipsQ();start();
+// fill
+let fset='exam',sheet=[];
+const chipsF=()=>{$('#fchips').innerHTML=[['exam','The exam rows'],['rand','8 random joints'],['all','All '+ROWS.length+' joints']].map(([k,l])=>`<button data-k="${k}" class="${k==fset?'on':''}">${l}</button>`).join('')};
+const drawF=(keep)=>{if(!keep)sheet=fset=='exam'?ROWS.filter(r=>r[4]):fset=='rand'?shuf(ROWS).slice(0,8):ROWS;$('#fres').textContent='';$('#fres').className='fb';
+ $('#ftable').innerHTML=`<table class="fill stack ex">${th}<tbody>${sheet.map((r,i)=>`<tr><td>${esc(r[0])}</td>${COLS.map((c,j)=>`<td><input type="text" id="f-${i}-${j}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${c[0]}: ${esc(r[0])}"></td>`).join('')}</tr>`).join('')}</tbody></table>`};
+$('#fchips').onclick=e=>{const k=e.target.dataset?.k;if(!k)return;fset=k;chipsF();drawF()};
+$('#freset').onclick=()=>drawF(true);
+const fillCheck=reveal=>{let ok=0,tot=0;document.querySelectorAll('#ftable .fix').forEach(x=>x.remove());
+ sheet.forEach((r,i)=>{const k=KEY(r);COLS.forEach((c,j)=>{const el=$(`#f-${i}-${j}`);tot++;
+  if(reveal){el.value=j==1?nameTxt(r):j==2?r[3][0]:r[1];el.className='';return}
+  const g=grade(el.value,j,r);el.className=g.ok?'ok':'bad';if(g.ok)ok++;else el.insertAdjacentHTML('afterend',`<span class="fix">${el.value.trim()&&!g.term?'Not a listed term. ':''}${k[j]}</span>`)})});
+ const f=$('#fres');if(reveal){f.className='fb';f.textContent='Answers filled in. Press Clear to try the same rows again.'}else{f.className='fb '+(ok==tot?'ok':'bad');f.textContent=ok==tot?`All ${tot} boxes correct.`:`${ok} of ${tot} boxes correct. Corrections are in red under each box.`}};
+$('#fcheck').onclick=()=>fillCheck(false);$('#fshow').onclick=()=>fillCheck(true);
+chipsF();drawF();
+}</script></body></html>
