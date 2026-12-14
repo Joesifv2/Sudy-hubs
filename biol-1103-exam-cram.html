@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BIOL 1103 last-night cram</title>
+<meta name="claude:search" content="A one-night exam cram tool for an anatomy and physiology course (BIOL 1103, Weeks 1-11). It has a high-yield cram sheet with mnemonics, flashcards that bring back missed cards, a true/false trap drill, and long-answer practice prompts with model answer outlines. Works like Anki-style flashcards plus a study guide on one page, phone friendly.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#101318);--card:light-dark(#fff,#181c23);--ink:light-dark(#141821,#eceef2);--mute:light-dark(#5a6170,#a4abb8);--line:light-dark(#e3e0d8,#2a303b);--hd:light-dark(#1f2a5c,#1a2350);--acc:#e8432e;--ok:light-dark(#1d7a4a,#4cc185);--bad:light-dark(#c62f1c,#ff7a66);--hi:light-dark(#fff1c2,#3a3216)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--hd);color:#fff;padding:22px 16px 0}
+.w{max-width:1000px;margin:0 auto}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800}
+.sub{opacity:.85;margin:0 0 14px}
+.cd{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;margin-bottom:16px}
+.cd b{font-size:28px;color:#ffb3a7}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;background:transparent;color:#fff;border:0;padding:12px 16px;font:700 15px Manrope,sans-serif;border-radius:10px 10px 0 0;min-height:44px;cursor:pointer;opacity:.8}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{padding:20px 16px 60px}
+section{display:none}section.on{display:block}
+h2{font-size:26px;line-height:1.1;margin:8px 0 12px}
+h3{margin:0 0 8px;font-size:19px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.wk{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.sc{font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--hi)}
+.sc.low{background:var(--acc);color:#fff}
+ul{padding-left:20px;margin:6px 0}li{margin:3px 0}
+.trap{border-left:4px solid var(--acc);padding:8px 12px;margin:10px 0 4px;background:light-dark(#fff4f1,#2a1916);border-radius:0 8px 8px 0}
+.mn{background:var(--hi);padding:8px 12px;border-radius:8px;margin-top:8px}
+.trap b,.mn b{display:block;font-size:13px}
+.jump{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.jump a{flex:none;padding:6px 11px;border:1px solid var(--line);border-radius:99px;color:var(--ink);text-decoration:none;font-size:14px;background:var(--card)}
+button.b{font:700 16px Manrope,sans-serif;min-height:46px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.p{background:var(--hd);color:#fff;border-color:var(--hd)}
+button.g{background:var(--ok);color:#fff;border-color:var(--ok)}
+button.r{background:var(--bad);color:#fff;border-color:var(--bad)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select{font:16px Manrope,sans-serif;min-height:44px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fc{min-height:240px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:20px;cursor:pointer;padding:24px}
+.fc .q{font-weight:700}.fc .a{margin-top:16px;padding-top:16px;border-top:1px dashed var(--line);font-size:17px;color:var(--ink)}
+.fc small{color:var(--mute);font-size:13px;margin-bottom:8px}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--ok)}
+.stat{color:var(--mute);font-size:14px}
+.fb{margin-top:12px;padding:12px;border-radius:10px}
+.fb.y{background:light-dark(#e6f6ec,#123222)}.fb.n{background:light-dark(#fde9e5,#3a1712)}
+details{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:12px}
+summary{padding:14px 16px;cursor:pointer;font-weight:700;min-height:44px}
+details .in{padding:0 16px 14px}
+.pts{color:var(--mute);font-weight:500;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+.tl div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tl b{color:var(--acc)}
+.mute{color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>BIOL 1103 last-night cram</h1>
+<p class="sub">Weeks 1–11 · 45 multiple choice + 7 long answer · built from your objectives and your quiz misses</p>
+<div class="cd"><span>Exam in <b id="cd">–</b></span><span class="mute" style="color:#cfd5ee">Mon Dec 14, 12:00 PM</span></div>
+<nav id="nav" role="tablist">
+<button data-t="plan">Tonight's plan</button>
+<button data-t="sheet">Cram sheet</button>
+<button data-t="cards">Flashcards</button>
+<button data-t="tf">Trap drill</button>
+<button data-t="long">Long answers</button>
+</nav></div></header>
+<main class="w">
+
+<section id="plan">
+<h2>Do this, in this order</h2>
+<div class="card tl" id="tl"></div>
+<div class="card"><h3>Exam-room rules (from your own quiz patterns)</h3>
+<ul>
+<li><b>True/false and MC traps:</b> the instructor swaps one word (CNS↔PNS, K⁺↔Ca²⁺, compact↔spongy, endolymph↔perilymph). Ask "which single word would make this false?"</li>
+<li><b>"Function" answers start with a verb</b> and say what + where. Not "energy": "is broken down in cellular respiration to make ATP."</li>
+<li><b>Calculations:</b> write the formula, then every step. Body water: 60% male / 55% female → ECF ⅓ → plasma ⅕ of ECF. Levers: MA = effort arm ÷ load arm.</li>
+<li><b>Never leave a blank.</b> Two correct keywords often earn half marks.</li>
+<li><b>Long answers:</b> spend 1 minute listing keywords in the margin, then write them as sentences in order.</li>
+</ul></div>
+</section>
+
+<section id="sheet">
+<h2>High-yield cram sheet</h2>
+<p class="mute">Weeks you scored lowest on are marked red. Read the red boxes twice: they are the exact traps you fell for.</p>
+<div class="jump" id="jump"></div>
+<div id="weeks"></div>
+</section>
+
+<section id="cards">
+<h2>Flashcards</h2>
+<div class="row" style="margin-bottom:10px">
+<select id="fw" aria-label="Which weeks"></select>
+<button class="b" id="fshuf">Shuffle & restart</button>
+<button class="b" id="fmiss">Only my misses</button>
+</div>
+<div class="bar"><i id="fbar" style="width:0"></i></div>
+<p class="stat" id="fstat"></p>
+<div class="card fc" id="fc" tabindex="0" role="button" aria-label="Flip card"></div>
+<div class="row" id="fbtn" style="justify-content:center">
+<button class="b r" id="fno">Missed it</button>
+<button class="b" id="fflip">Show answer</button>
+<button class="b g" id="fyes">Got it</button>
+</div>
+<p class="stat" style="text-align:center">Tap the card or press Space to flip. ← missed, → got it. Missed cards come back a few cards later until you get them.</p>
+</section>
+
+<section id="tf">
+<h2>True/false trap drill</h2>
+<p class="mute">Every statement is built from a trap on your quizzes or a classic swap. Decide fast, then read why.</p>
+<div class="bar"><i id="tbar" style="width:0"></i></div>
+<p class="stat" id="tstat"></p>
+<div class="card" id="tq" style="font-size:19px;font-weight:700;min-height:110px"></div>
+<div class="row"><button class="b g" id="tT">True</button><button class="b r" id="tF">False</button><button class="b" id="tN" hidden>Next →</button><button class="b" id="tR">Restart</button></div>
+<div id="tfb"></div>
+</section>
+
+<section id="long">
+<h2>Likely long-answer questions</h2>
+<p class="mute">Write your outline on paper first (2 minutes, keywords only), then open the model answer and tick what you missed. These follow the objectives your instructor wrote, so expect most of the 7 to look like these.</p>
+<div id="la"></div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('biol1103cram_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('biol1103cram_'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- countdown ---------- */
+const exam=Date.parse('2026-12-14T20:00:00Z');
+function tick(){const m=Math.max(0,Math.round((exam-Date.now())/60000));$('#cd').textContent=m<=0?'now. Good luck!':Math.floor(m/60)+' h '+(m%60)+' min'}
+tick();setInterval(tick,30000);
+
+/* ---------- tonight's plan ---------- */
+const plan=[
+['8:45–9:15','Cram sheet: Weeks 1, 2 and 5 (your lowest scores). Read the red trap boxes out loud.'],
+['9:15–9:45','Flashcards on "All weeks". Be honest with Missed it; misses come back.'],
+['9:45–10:00','Trap drill, one full run. Re-read the why for each one you get wrong.'],
+['10:00–10:40','Long answers: pick 4 (muscle contraction, action potential, reflex arc, levers). Outline on paper, then check.'],
+['10:40–11:00','Flashcards, "Only my misses". Then stop.'],
+['11:00 PM','Sleep. Sleep is when memory gets locked in; an extra hour of cramming after 11 costs more than it gives.'],
+['Morning','15 min: misses-only flashcards + cram sheet red boxes. Eat. Leave early. Don\'t learn anything new.']];
+$('#tl').innerHTML=plan.map(([t,d])=>`<div><b>${t}</b><span>${d}</span></div>`).join('');
+
+/* ---------- cram sheet ---------- */
+const W=[
+{n:1,t:'Chemistry, water, macromolecules',s:'4/20',low:1,b:[
+'Element = can\'t be broken down chemically. Big four: O 65%, C 18.5%, H 9.5%, N 3.2%.',
+'Atom: protons (+) and neutrons in nucleus, electrons in shells 2, 8, 18. Atomic # = protons; mass = protons + neutrons.',
+'<b>Molecule</b> = 2+ atoms bonded (O₂, H₂). <b>Compound</b> = 2+ DIFFERENT elements (H₂O).',
+'Ionic bond = electrons transferred, opposite charges attract (NaCl). Covalent = electrons shared; polar if unequal (H₂O), non-polar if equal (O₂, CH₄). Covalent is stronger.',
+'Organic = carbon with C–H bonds (CO₂ is inorganic). Carbon makes 4 bonds → chains and rings.',
+'Water: solvent, lubricant, heat sink (high heat capacity), coolant (sweat), reactant (hydrolysis). It provides NO energy.',
+'Body water: 60% male, 55% female, 80% infant, 45% senior. ⅔ ICF, ⅓ ECF; ECF = 80% interstitial, 20% plasma.',
+'Carbs C:H:O 1:2:1. Humans store glucose as <b>glycogen</b> (plants: starch). Glucose is broken down in cellular respiration to make ATP.',
+'Lipids: triglycerides store energy/insulate; phospholipids form the membrane bilayer; steroids = hormones + cholesterol stabilizes membranes.',
+'Proteins: amino acids joined by <b>peptide</b> bonds. Functions: enzymes (amylase), transport (hemoglobin), structure (collagen, keratin), signals (insulin), movement (actin/myosin), defence (antibodies).',
+'Nucleic acids: nucleotide = sugar + phosphate + base. DNA: deoxyribose, T, double, stores genetic info coding for proteins. RNA: ribose, U, single. ATP = energy nucleotide.'],
+tr:'H₂ is a molecule, not a compound. DNA is NOT held by peptide bonds. Protons ≠ neutrons in all atoms (Na: 11p, 12n). Humans store glycogen, not starch. Max H on a 4-C chain = CₙH₂ₙ₊₂ = 10.',
+mn:'Body fluid calc: "60-⅓-⅕". 80 kg male: 0.6×80 = 48 L total → ⅓ = 16 L ECF → ⅕ of ECF = 3.2 L plasma (⅘ = 12.8 L interstitial). Female 60 kg: 33 L → 11 L ECF → 2.2 L plasma.'},
+{n:2,t:'Cells and membrane transport',s:'8/20',low:1,b:[
+'Life: organization, metabolism, exchange, responsiveness, movement, growth/reproduction. Cell = smallest unit doing all of them.',
+'Levels: atom → molecule → cell → tissue → organ → organ system → organism. 11 systems.',
+'Organelles: nucleus (DNA, controls protein synthesis); nucleolus (makes ribosomal RNA); rough ER (makes proteins); smooth ER (lipids, stores Ca²⁺, detox); Golgi (packages, ships); mitochondria (ATP); <b>lysosome</b> (digests, acidic hydrolytic enzymes).',
+'Anabolism builds (uses energy); catabolism breaks down (releases energy).',
+'Growth: zygote divides by mitosis, then cells differentiate. Same DNA in every cell, different genes switched on → different proteins.',
+'Fluid mosaic: phospholipid bilayer, proteins floating, cholesterol keeps it fluid in the cold, carbohydrates ONLY on the outer surface (ID tags).',
+'Simple diffusion: small non-polar (O₂, CO₂) straight through the bilayer. Facilitated: channels (ions) or carriers (<b>glucose</b>, amino acids). Osmosis = water to higher solute.',
+'Hypertonic outside → cell shrinks (crenates). Hypotonic → swells/bursts (lyses). Isotonic (0.9% NaCl) → no change.',
+'Primary active: ATP directly, Na⁺/K⁺ pump (3 Na⁺ out, 2 K⁺ in). Secondary: rides the Na⁺ gradient (glucose). Exocytosis out; endocytosis in (phago = eating, pino = drinking, receptor-mediated = selective).',
+'Cell types: neuron long processes; muscle long + contractile proteins; RBC biconcave, no nucleus, full of hemoglobin; WBC changes shape to squeeze out and engulf.'],
+tr:'Glucose = FACILITATED diffusion (not simple). Lysosome digests; nucleolus makes rRNA. Cholesterol does not "add hydrogens", it keeps fluidity. For osmosis, only the solutes that CAN\'T cross pull water.',
+mn:'"Hyper = Hungry for water" (outside steals water, cell shrinks). "Hypo = cell goes HIPPO" (swells).'},
+{n:3,t:'Tissues',s:'11/20',b:[
+'Tissue = similar cells, similar function and origin. 4 types: epithelial, connective, muscle, nervous.',
+'Epithelium: avascular, covers/lines, named by layers (simple/stratified) + top-cell shape (squamous/cuboidal/columnar).',
+'Simple squamous = diffusion (lung alveoli). Simple cuboidal = kidney tubules (ring of square cells, round central nuclei). Simple columnar = tall, nuclei in one row (gut). Pseudostratified ciliated = nuclei at different heights + cilia (trachea).',
+'Stratified squamous = protection where rubbed: keratinized (skin, no nuclei on top) vs non-keratinized (mouth, esophagus).',
+'Connective: cells in matrix (fibres + ground substance). Dense regular = parallel collagen (tendons, one direction). Dense irregular = random (dermis, many directions).',
+'Muscle: skeletal (striated, long, many peripheral nuclei, voluntary); cardiac (striated, branched, 1 nucleus, intercalated discs, heart only); smooth (no stripes, spindle, 1 nucleus, involuntary, organ walls and vessels).',
+'Nervous: neurons signal, glia support.'],
+tr:'Epithelium has NO blood vessels. Cardiac muscle is ONLY in the heart; vessel walls are smooth muscle. Animal cells have no cell wall (label plasma membrane). Mouth = stratified squamous, not columnar.'},
+{n:4,t:'Body structure and homeostasis',s:'no quiz',b:[
+'Anatomical position: standing, facing forward, feet together, arms at sides, palms forward.',
+'Superior/inferior, anterior/posterior, medial/lateral, proximal/distal (limbs, near/far from attachment), superficial/deep.',
+'Sagittal = left/right (midsagittal equal, parasagittal unequal). Frontal (coronal) = front/back. Transverse = top/bottom.',
+'Dorsal cavity: cranial + vertebral. Ventral: thoracic (heart, lungs) | diaphragm | abdominopelvic (abdominal + pelvic, no wall between).',
+'9 regions: R hypochondriac | epigastric | L hypochondriac / R lumbar | umbilical | L lumbar / R iliac | hypogastric | L iliac. 4 quadrants cross at the umbilicus.',
+'11 systems: integumentary, skeletal, muscular, nervous, endocrine, cardiovascular, lymphatic/immune, respiratory, digestive, urinary, reproductive.',
+'Homeostasis keeps internal environment (ECF: plasma + interstitial fluid) stable: temperature ~37 °C, blood pressure, O₂/CO₂, glucose, salts, water.',
+'Stressor = anything that disrupts homeostasis (external: cold; internal: high blood sugar).',
+'Feedback loop: stimulus → receptor → control centre (compares to set point) → effector. Negative reverses the change (temperature, sweating/shivering). Positive amplifies until an event ends it (childbirth, oxytocin).'],
+mn:'11 systems: "Ingrid\'s Skinny Muscular Nephew Eats Cake, Licks Rice, Drinks Unusual Root-beer" (Integ, Skel, Musc, Nerv, Endo, Cardio, Lymph, Resp, Digest, Urinary, Repro).'},
+{n:5,t:'Nervous system',s:'7.5/20',low:1,b:[
+'CNS = brain + spinal cord (integrates). PNS = 12 cranial + 31 spinal nerve pairs + ganglia. Output: somatic (voluntary → skeletal muscle) or autonomic (involuntary → cardiac, smooth, glands).',
+'Neuron: dendrites receive, cell body, axon sends. Sensory = toward CNS; motor = away.',
+'Gray matter = cell bodies + dendrites. White matter = myelinated axons.',
+'Brain: cerebrum (frontal = movement/planning, parietal = touch/body sense, temporal = hearing/memory, occipital = vision); thalamus = sensory relay except smell; hypothalamus = links nervous + endocrine, temperature; midbrain (eye movement, sound/visual reflexes); pons (relays, helps breathing); medulla (breathing, heart rate); cerebellum (balance, coordination).',
+'Spinal cord: butterfly gray inside, white outside. Sensory in the DORSAL root, motor out the VENTRAL root. Reflex centre.',
+'Reflex arc: receptor → sensory neuron → integration centre (spinal cord, maybe interneuron) → motor neuron → effector. Knee jerk never uses the cerebrum.',
+'Sympathetic = fight or flight (↑HR, ↑airflow, blood to muscles, ↓digestion). Parasympathetic = rest and digest (↓HR, ↓airflow, ↑digestion).',
+'Resting potential −70 mV: (1) leaky K⁺ channels (biggest factor), (2) Na⁺/K⁺ pump 3 out/2 in, (3) negative proteins trapped inside.',
+'Action potential: threshold −55 → voltage-gated Na⁺ opens, Na⁺ IN (depolarization to +30) → K⁺ OUT (repolarization) → hyperpolarization → rest.',
+'One-way travel: absolute refractory period (Na⁺ channels inactivated) + relative refractory (K⁺ still open). Myelin → saltatory conduction between nodes of Ranvier (faster).',
+'Synapse: AP reaches terminal → <b>Ca²⁺</b> enters → vesicles exocytose neurotransmitter → binds ligand-gated channels → removed (reuptake, enzyme, diffusion). Glutamate (excitatory), GABA (inhibitory, brain), glycine (inhibitory, spinal cord), ACh.'],
+tr:'Cranial nerves are PNS. Bundle of axons: CNS = tract, PNS = nerve. Cell bodies: CNS = nucleus, PNS = ganglion. Myelin: CNS = oligodendrocytes, PNS = Schwann. Gray matter is NOT myelinated. Ca²⁺ (not K⁺) triggers exocytosis. Parasympathetic DEcreases airflow. Dura is closest to the skull.',
+mn:'Meninges outside→in "DAP": Dura, Arachnoid, Pia. Action potential: "Sodium Swims in, Potassium Pops out." "SAME DAVE": Sensory Afferent, Motor Efferent; Dorsal root Afferent, Ventral Efferent.'},
+{n:6,t:'Senses and vision',s:'no quiz',b:[
+'5 receptor types: photo (light), mechano (touch, hearing, balance), thermo, chemo (taste, smell, blood), proprio (position).',
+'Skin sensors: free nerve endings (pain, temp), Merkel discs + Meissner (light touch), Pacinian (deep pressure, vibration), Ruffini (stretch). Proprioceptors: muscle spindles (stretch), Golgi tendon organs (tension).',
+'Smell: odorants dissolve in mucus → olfactory hairs → through cribriform plate (ethmoid) → olfactory bulb. Only sense that skips the thalamus.',
+'Taste: taste buds in papillae; CN VII, IX, X → medulla → thalamus → gustatory cortex. Sweet, salty, sour, bitter, umami.',
+'Eye tunics: fibrous (sclera, cornea = most refraction), vascular (choroid, ciliary body, iris), neural (retina). Fovea = sharpest (all cones). Optic disc = blind spot (no receptors).',
+'Image formation: refraction (cornea 75%), accommodation (NEAR: ciliary muscle contracts, lens bulges), pupil constriction, convergence.',
+'Rods: dim light, no colour, periphery, rhodopsin. Cones: bright, colour (blue/green/red), fovea.',
+'Pathway: photoreceptors → optic nerve → optic chiasm (nasal fibres cross) → optic tract → thalamus → occipital visual cortex.',
+'Lacrimal gland (upper lateral) → across eye → lacrimal canals (medial) → lacrimal sac → nasolacrimal duct → nose.'],
+mn:'Near vision = "Close = Contract, Chubby lens." Rods = Rough light (dim), Cones = Colour.'},
+{n:7,t:'Ear and skin',s:'11/20',b:[
+'External ear (auricle, canal, eardrum) collects. Middle ear: malleus → incus → stapes amplify; Eustachian tube equalizes pressure. Inner ear: cochlea (hearing), vestibule + semicircular canals (balance).',
+'Hearing: eardrum → ossicles → stapes on OVAL window → perilymph waves in scala vestibuli → basilar membrane moves → hair cells in organ of Corti bend → K⁺ from endolymph enters → CN VIII → temporal lobe. Wave exits via scala tympani → ROUND window bulges out to release pressure.',
+'Base of cochlea = high pitch, apex = low pitch.',
+'Static balance: maculae of utricle + saccule, otoliths bend hair cells. Dynamic (rotation): crista ampullaris in semicircular canals, cupula.',
+'Skin = epidermis (keratinized stratified squamous) + dermis (papillary + reticular). Hypodermis below is NOT skin.',
+'Epidermis deep → surface: basale (stem cells, melanocytes, Merkel), spinosum (Langerhans), granulosum, lucidum (thick skin only), corneum (dead keratin).',
+'Derivatives: hair, nails, sebaceous (sebum), sweat (eccrine cool; apocrine armpit/groin), ceruminous (earwax, ear canal only), mammary.',
+'Skin functions: protection, sensation, thermoregulation, vitamin D synthesis, excretion.'],
+tr:'Bony labyrinth = PERILYMPH; membranous = ENDOLYMPH. Round window releases pressure; Eustachian tube equalizes it. Hearing = temporal lobe (not parietal). Malleus touches the eardrum. Melanosomes deliver melanin, lysosomes digest. Sensory receptors are NOT epidermal derivatives. Hair follicles = thin skin.',
+mn:'Epidermis bottom→top: "Brave Soldiers Grab Lucky Coins" (Basale, Spinosum, Granulosum, Lucidum, Corneum). Fluids: "Perilymph is on the Periphery (bony outside); Endolymph is inside the membranous."'},
+{n:8,t:'Skeleton',s:'10.5/20',b:[
+'Functions: support, protection, movement, blood cell production (red marrow), fat storage (yellow marrow), mineral storage. (Vitamin D synthesis is SKIN.)',
+'Shapes: long (femur), short (carpals), flat (skull, sternum, ribs, scapula), irregular (vertebrae), sesamoid (patella).',
+'Cells: osteogenic (stem), osteoblasts (BUILD), osteocytes (maintain, in lacunae), osteoclasts (break down, from monocytes).',
+'Long bone: diaphysis (shaft), epiphysis (ends, spongy bone), metaphysis (has epiphyseal plate/line), articular cartilage (hyaline), periosteum (outside), medullary cavity (yellow marrow), endosteum (lining).',
+'Compact = osteons with Haversian (central) canals, strong in one direction. Spongy = trabeculae, many directions, red marrow.',
+'Intramembranous = from mesenchyme (skull, face, clavicle). Endochondral = replaces hyaline cartilage (everything else). Primary centre in diaphysis, secondary in epiphyses.',
+'Length grows at epiphyseal plate until ~18 F / 21 M. Width: under periosteum while osteoclasts widen the cavity. Vit A (osteoblasts), C (collagen), D (Ca²⁺ absorption), hormones.',
+'Fractures: transverse, oblique, spiral, comminuted, impacted, greenstick, open/closed.',
+'Axial: skull, ossicles, hyoid, vertebrae (7C, 12T, 5L, sacrum, coccyx), ribs (true 1–7, false 8–12, floating 11–12), sternum. Appendicular: girdles + limbs.',
+'Atlas C1: no body, no spinous process, nod "yes". Axis C2: dens, pivot "no". All cervical vertebrae have transverse foramina.',
+'Pectoral girdle (clavicle + scapula) = mobility. Pelvic (ilium + ischium + pubis, fused to sacrum) = stability.',
+'Female pelvis: lighter, oval inlet, subpubic angle >80°, wide sciatic notch. Male: heavier, heart-shaped inlet, narrow angle.',
+'Baby: fontanelles, small face, no mastoid process, epiphyseal plates (adult: lines). ~300 bones → 206.'],
+tr:'Ribs ARE flat bones. Haversian canals only in COMPACT bone. Only C1 lacks a spinous process. Ulna = medial (pinky side), radius = lateral (thumb). The atlas is identified by no body + no spinous process (not "no dens").',
+mn:'Vertebrae "breakfast 7, lunch 12, dinner 5". Osteo<b>B</b>last = <b>B</b>uild, osteo<b>C</b>last = <b>C</b>hew.'},
+{n:9,t:'Joints and levers',s:'10.5/20',b:[
+'Functional: synarthrotic (immovable), amphiarthrotic (slightly), diarthrotic (freely).',
+'Fibrous: suture (skull, none), syndesmosis (distal tibia–fibula, very little), gomphosis (tooth in socket, none).',
+'Cartilaginous: synchondrosis (hyaline; epiphyseal plate, 1st rib–sternum, none), symphysis (fibrocartilage; pubic symphysis, discs, very little).',
+'Synovial (always diarthrotic): capsule, synovial membrane → fluid (lubricates), articular cartilage, ligaments (bone to bone), menisci (knee fit), bursae.',
+'Plane/gliding (carpals), hinge (elbow, knee: flex/extend), pivot (atlas–axis; proximal radius–ulna: rotation), condyloid/ellipsoidal (wrist: angular + circumduction), saddle (thumb CMC), ball-and-socket (shoulder, hip: everything).',
+'Tendon attaches muscle to bone. Origin stays still; insertion moves toward origin.',
+'Antagonism: elbow flexion = biceps agonist, triceps antagonist, brachialis synergist.',
+'Lever = bone, fulcrum = joint, effort = muscle at insertion, resistance = load.',
+'1st class: fulcrum middle (head tilting back; triceps extending forearm). 2nd: load middle (tiptoes, power lever). 3rd: effort middle (biceps curl, knee flexion; speed lever, most common).',
+'MA = effort arm ÷ load arm. MA &lt;1 speed lever (fast, far, needs more force). Force = load ÷ MA.'],
+tr:'Symphysis is AMPHIarthrotic (not synarthrotic). Turning palm up = supination = ROTATION (not circumduction). MA 5 cm ÷ 25 cm = 1/5 (not 5). Gomphosis is FIBROUS. Thumb CMC = synovial saddle. Distal tibia–fibula = fibrous syndesmosis.',
+mn:'"F-L-E, 1-2-3": what\'s in the middle? Fulcrum = 1st, Load = 2nd, Effort = 3rd. Example: biceps 5 cm, load 35 cm, 2 kg → MA 1/7 → 14 kg pull.'},
+{n:10,t:'Muscle anatomy and movement',s:'11/20',b:[
+'Fascia (group of muscles) → epimysium (whole muscle) → perimysium (fascicle) → endomysium (one fibre).',
+'Sarcolemma = membrane; sarcoplasm = cytoplasm; SR stores Ca²⁺; T tubules carry the AP inside (triad = T tubule + 2 terminal cisterns); myofibrils → myofilaments → sarcomeres.',
+'Sarcomere: Z lines = ends. I band = thin only (light). A band = whole thick filament (dark). H zone = thick only. M line = middle.',
+'Thick = myosin (heads bind actin). Thin = actin (binding sites) + tropomyosin (covers sites) + troponin (binds Ca²⁺).',
+'Movement depends on: joint type, fibre orientation, other muscles (agonist/antagonist), tension.',
+'Naming: direction (rectus), location (tibialis), size (maximus), # origins (biceps), shape (deltoid), origin/insertion (sternocleidomastoid).',
+'16 movements: flexion/extension, hyperextension, abduction/adduction, circumduction, rotation, supination/pronation, dorsiflexion/plantarflexion, inversion/eversion, protraction/retraction, elevation/depression.'],
+tr:'Nodding "yes" (flexion) = atlanto-OCCIPITAL. "No" = atlanto-AXIAL. Jaw backward = RETRACTION. Sarcolemma is a membrane, not a connective tissue wrap.',
+mn:'Wraps: "Fat Elephants Push Everything" (Fascia, Epi, Peri, Endo) outside → in. I band = "I" is lIght and thIn. H zone = "Heavy only" (thick).'},
+{n:11,t:'Muscle physiology',s:'no quiz',b:[
+'NMJ: axon terminal (ACh vesicles) | synaptic cleft | motor end plate (ACh receptors = ligand-gated Na⁺ channels).',
+'Contraction: AP → Ca²⁺ into terminal → ACh released → Na⁺ in → muscle AP down T tubules → SR releases Ca²⁺ → Ca²⁺ binds troponin → tropomyosin moves off → myosin binds actin (cross bridge) → power stroke toward M line → ATP binds, myosin detaches → ATP split re-cocks head.',
+'Sliding filament: Z lines closer, I band and H zone shrink, A band stays the same.',
+'Relaxation: ACh broken down (acetylcholinesterase) → Ca²⁺ pumped back into SR (active transport) → tropomyosin covers sites.',
+'Tone = low resting tension for posture. Hypotonia (flaccid), hypertonia (spastic).',
+'Paralysis = loss of function; dystrophy = inherited degeneration; atrophy = shrinks (disuse); hypertrophy = grows (training).',
+'Cardiac: short, branched, striated, 1 central nucleus, intercalated discs (gap junctions = electrical; desmosomes = hold). Functional syncytium. Aerobic only. Pacemaker cells = autorhythmic.',
+'Smooth: spindle, 1 nucleus, no striations, dense bodies (like Z discs), caveolae. Ca²⁺ from ECF + SR binds <b>calmodulin</b> (not troponin). Gap junctions, some self-excitable.',
+'Smooth control: neural via varicosities (ACh constricts bronchioles/pupil; NE dilates bronchioles/pupil, constricts vessels); hormonal (gastrin, CCK, oxytocin).',
+'Peristalsis: waves of circular + longitudinal smooth muscle push contents through hollow organs.'],
+tr:'Skeletal and cardiac: Ca²⁺ binds TROPONIN. Smooth: CALMODULIN. A band never shortens. ATP is needed to DETACH myosin (no ATP = rigor).',
+mn:'Contraction chain: "Nerve → ACh → Na → T-tube → SR → Ca → Troponin → Tropomyosin → Cross-bridge → ATP detach." Say it 3 times.'}];
+$('#jump').innerHTML=W.map(w=>`<a href="#w${w.n}">Wk ${w.n}</a>`).join('');
+$('#weeks').innerHTML=W.map(w=>`<div class="card" id="w${w.n}"><div class="wk"><h3>Week ${w.n}: ${w.t}</h3><span class="sc ${w.low?'low':''}">Quiz ${w.s}</span></div><ul>${w.b.map(x=>`<li>${x}</li>`).join('')}</ul>${w.tr?`<div class="trap"><b>Your traps</b>${w.tr}</div>`:''}${w.mn?`<div class="mn"><b>Remember it</b>${w.mn}</div>`:''}</div>`).join('');
+$('#jump').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})});
+
+/* ---------- flashcards ---------- */
+const C=[
+[1,'Molecule vs compound?','Molecule = 2+ atoms bonded (H₂). Compound = 2+ DIFFERENT elements (H₂O).'],
+[1,'Four most common elements in the body, with %?','O 65%, C 18.5%, H 9.5%, N 3.2%.'],
+[1,'Ionic vs covalent bond?','Ionic: electrons transferred, opposite ions attract (NaCl). Covalent: electrons shared (polar if unequal, H₂O). Covalent is stronger.'],
+[1,'Why is CO₂ inorganic?','It has carbon but no C–H bond.'],
+[1,'5 functions of water?','Solvent, lubricant, heat sink, coolant (sweat), reactant (hydrolysis).'],
+[1,'% body water: male, female, infant, senior?','60%, 55%, 80%, 45%.'],
+[1,'Distribution of body water?','⅔ ICF, ⅓ ECF. ECF = 80% interstitial, 20% plasma.'],
+[1,'ECF of an 80 kg male? Show steps.','0.6 × 80 = 48 L total → ⅓ = 16 L ECF.'],
+[1,'Plasma of a 60 kg female?','0.55 × 60 = 33 L → ECF 11 L → plasma ⅕ = 2.2 L.'],
+[1,'How do humans store excess glucose?','As glycogen in liver and muscle (starch is plants).'],
+[1,'Function of glucose (with a verb)?','Is broken down in cellular respiration to make ATP.'],
+[1,'Function of phospholipids?','Form the bilayer of cell membranes.'],
+[1,'Function of steroids?','Act as hormones (cortisol, testosterone); cholesterol stabilizes membranes.'],
+[1,'Four protein functions + example?','Enzyme (amylase), transport (hemoglobin), structure (collagen), signal (insulin), movement (actin/myosin), defence (antibodies).'],
+[1,'Bond joining amino acids?','Peptide bond.'],
+[1,'DNA vs RNA (sugar, base, strands)?','DNA: deoxyribose, thymine, double. RNA: ribose, uracil, single.'],
+[1,'Max H on a 4-carbon chain?','10 (CₙH₂ₙ₊₂ = C₄H₁₀).'],
+[1,'Carbon forms how many bonds and why does it matter?','4 covalent bonds → chains and rings, the backbone of organic molecules.'],
+[2,'How does glucose cross the membrane?','Facilitated diffusion through a carrier protein (large + polar).'],
+[2,'What crosses by simple diffusion?','Small non-polar molecules: O₂, CO₂.'],
+[2,'RBC in hypertonic solution?','Water leaves, cell shrinks (crenates).'],
+[2,'RBC in hypotonic solution?','Water enters, cell swells and may burst (lyse).'],
+[2,'Isotonic example?','0.9% NaCl. No net water movement.'],
+[2,'Primary vs secondary active transport?','Primary uses ATP directly (Na⁺/K⁺ pump, 3 Na⁺ out 2 K⁺ in). Secondary uses the Na⁺ gradient to move another substance (glucose).'],
+[2,'Phagocytosis vs pinocytosis?','Phago = cell eating (large particles). Pino = cell drinking (fluid).'],
+[2,'Organelle with acidic hydrolytic enzymes?','Lysosome.'],
+[2,'Function of nucleolus?','Makes ribosomal RNA.'],
+[2,'Smooth ER functions?','Makes lipids, stores Ca²⁺, detoxifies drugs.'],
+[2,'Rough ER vs Golgi?','Rough ER makes/folds proteins; Golgi processes, packages and ships them.'],
+[2,'Role of cholesterol in the membrane?','Keeps the membrane fluid when temperature drops.'],
+[2,'Where are membrane carbohydrates?','Only on the outer surface (glycoproteins/glycolipids), as ID markers.'],
+[2,'Anabolism vs catabolism?','Anabolism builds, uses energy. Catabolism breaks down, releases energy.'],
+[2,'Cell differentiation?','Unspecialized cells become specialized; same DNA, different genes switched on → different proteins.'],
+[2,'RBC structure → function?','Biconcave, no nucleus → more room for hemoglobin, more surface for O₂.'],
+[3,'Is epithelium vascular?','No. Avascular, fed by diffusion from connective tissue.'],
+[3,'Lining of the mouth?','Non-keratinized stratified squamous.'],
+[3,'Kidney tubules?','Simple cuboidal.'],
+[3,'Trachea lining?','Pseudostratified ciliated columnar.'],
+[3,'Lung alveoli?','Simple squamous (thin for diffusion).'],
+[3,'Tendons vs dermis connective tissue?','Tendon = dense regular (parallel). Dermis = dense irregular (random).'],
+[3,'Identify: striated, branched, 1 nucleus, intercalated discs','Cardiac muscle.'],
+[3,'Identify: no stripes, spindle, 1 central nucleus','Smooth muscle.'],
+[3,'Muscle in blood vessel walls?','Smooth muscle.'],
+[4,'Anatomical position?','Upright, facing forward, feet together, arms at sides, palms forward.'],
+[4,'Plane dividing left/right? front/back? top/bottom?','Sagittal; frontal (coronal); transverse.'],
+[4,'Midsagittal vs parasagittal?','Midsagittal = equal halves; parasagittal = unequal.'],
+[4,'Knee is ___ to the hip?','Distal.'],
+[4,'What separates thoracic and abdominopelvic cavities?','The diaphragm.'],
+[4,'Middle row of the 9 regions?','Right lumbar, umbilical, left lumbar.'],
+[4,'Parts of a feedback loop?','Stimulus → receptor → control centre → effector → response.'],
+[4,'Negative vs positive feedback example?','Negative: temperature (sweat/shiver). Positive: childbirth (oxytocin).'],
+[4,'Define stressor.','Anything that disrupts homeostasis (internal or external).'],
+[4,'What is the internal environment?','The ECF: plasma + interstitial fluid.'],
+[5,'Cranial nerves: CNS or PNS?','PNS.'],
+[5,'Bundle of axons in CNS vs PNS?','Tract (CNS), nerve (PNS).'],
+[5,'Cluster of cell bodies in PNS?','Ganglion (CNS = nucleus).'],
+[5,'Myelin makers in CNS vs PNS?','Oligodendrocytes (CNS), Schwann cells (PNS).'],
+[5,'Gray vs white matter?','Gray = cell bodies + dendrites. White = myelinated axons.'],
+[5,'Meninges outer to inner?','Dura, arachnoid, pia.'],
+[5,'Resting potential value + 3 factors?','−70 mV: leaky K⁺ channels, Na⁺/K⁺ pump, trapped negative proteins.'],
+[5,'Ion and direction in depolarization?','Na⁺ rushes IN through voltage-gated Na⁺ channels.'],
+[5,'Ion and direction in repolarization?','K⁺ flows OUT.'],
+[5,'Threshold value?','About −55 mV.'],
+[5,'Why does an AP travel one way?','Absolute refractory (Na⁺ channels inactivated) and relative refractory (K⁺ still open).'],
+[5,'Saltatory conduction?','Impulse jumps node to node of Ranvier on myelinated axons; faster, less energy.'],
+[5,'Ion that triggers neurotransmitter release?','Ca²⁺ entering the axon terminal.'],
+[5,'Main excitatory / inhibitory neurotransmitters?','Glutamate excitatory; GABA (brain) and glycine (spinal cord) inhibitory.'],
+[5,'Reflex arc parts?','Receptor → sensory neuron → integration centre → motor neuron → effector.'],
+[5,'Sensory root vs motor root?','Sensory = dorsal root; motor = ventral root.'],
+[5,'Parasympathetic effects?','↓ heart rate, ↓ airflow, ↑ digestion.'],
+[5,'Sympathetic effects?','↑ heart rate, ↑ airflow, blood to skeletal muscle, ↓ digestion.'],
+[5,'Thalamus function?','Relays sensory info (except smell) to cortex.'],
+[5,'Hypothalamus function?','Links nervous + endocrine systems; regulates temperature.'],
+[5,'Medulla oblongata?','Vital centres: breathing, heart rate.'],
+[5,'Pons?','Relays signals, helps regulate breathing.'],
+[5,'Cerebellum?','Balance, coordination, posture.'],
+[5,'Temporal / occipital / parietal / frontal lobes?','Hearing / vision / touch, body sense / voluntary movement, planning.'],
+[5,'Somatic vs autonomic output?','Somatic: voluntary → skeletal muscle. Autonomic: involuntary → cardiac, smooth, glands.'],
+[6,'5 sensory receptor categories?','Photo, mechano, thermo, chemo, proprio.'],
+[6,'Receptor for deep pressure/vibration?','Pacinian (lamellated) corpuscle.'],
+[6,'Proprioceptors?','Muscle spindles (stretch), Golgi tendon organs (tension).'],
+[6,'Only sense that skips the thalamus?','Smell (olfaction).'],
+[6,'Olfactory axons pass through?','Cribriform plate of the ethmoid → olfactory bulb.'],
+[6,'Taste cranial nerves?','VII, IX, X.'],
+[6,'Five tastes?','Sweet, salty, sour, bitter, umami.'],
+[6,'Most refraction in the eye?','Cornea (~75%).'],
+[6,'Looking close up: ciliary muscle and lens?','Ciliary muscle contracts, lens bulges (rounder).'],
+[6,'Fovea vs optic disc?','Fovea = sharpest (all cones). Optic disc = blind spot (no receptors).'],
+[6,'Rods vs cones?','Rods: dim, no colour, periphery, rhodopsin. Cones: bright, colour, fovea.'],
+[6,'Visual pathway?','Photoreceptors → optic nerve → chiasm → optic tract → thalamus → occipital cortex.'],
+[6,'Which fibres cross at the optic chiasm?','Nasal (medial) half of each retina.'],
+[6,'Tear drainage path?','Lacrimal gland → eye → lacrimal canals → lacrimal sac → nasolacrimal duct → nose.'],
+[6,'Three tunics of the eye?','Fibrous (sclera, cornea), vascular (choroid, ciliary body, iris), neural (retina).'],
+[7,'Ossicles in order?','Malleus → incus → stapes (malleus on eardrum, stapes on oval window).'],
+[7,'Eustachian tube function?','Equalizes pressure in the middle ear.'],
+[7,'Round window function?','Bulges out to release the pressure wave after it travels through the cochlea.'],
+[7,'Bony vs membranous labyrinth fluid?','Bony = perilymph. Membranous = endolymph.'],
+[7,'Organ of Corti sits on?','The basilar membrane (tectorial membrane hangs over it).'],
+[7,'Oval window opens into? Round window ends?','Scala vestibuli; scala tympani.'],
+[7,'High pitch detected where?','Base of the cochlea (apex = low).'],
+[7,'Hearing perceived in?','Temporal lobe (via CN VIII).'],
+[7,'Static vs dynamic balance?','Static: maculae of utricle/saccule (otoliths). Dynamic: crista ampullaris in semicircular canals (cupula).'],
+[7,'Epidermis layers deep to surface?','Basale, spinosum, granulosum, lucidum (thick only), corneum.'],
+[7,'Where are melanocytes?','Stratum basale.'],
+[7,'What do melanosomes do?','Store and deliver melanin to keratinocytes.'],
+[7,'Ceruminous gland?','Makes earwax; only in ear canal.'],
+[7,'Eccrine vs apocrine?','Eccrine: watery sweat, cooling. Apocrine: armpit/groin, into hair follicles.'],
+[7,'5 skin functions?','Protection, sensation, thermoregulation, vitamin D synthesis, excretion.'],
+[7,'Thin vs thick skin?','Thin: hair, no lucidum. Thick (palms, soles): no hair, has stratum lucidum.'],
+[8,'6 skeletal functions?','Support, protection, movement, blood cell production, fat storage, mineral storage.'],
+[8,'Osteoblast vs osteoclast?','Blast builds; clast breaks down (from monocytes).'],
+[8,'Osteocyte?','Mature bone cell in a lacuna, maintains matrix.'],
+[8,'Haversian canals are in?','Compact bone (osteons) only.'],
+[8,'Spongy bone structure?','Trabeculae; resists force from many directions; holds red marrow.'],
+[8,'Diaphysis / epiphysis / metaphysis?','Shaft / ends / between, has epiphyseal plate.'],
+[8,'Intramembranous vs endochondral?','Intra: from mesenchyme (skull, face, clavicle). Endo: replaces hyaline cartilage (rest).'],
+[8,'Primary ossification centre location?','Diaphysis (secondary = epiphyses).'],
+[8,'Vitamins for bone?','A stimulates osteoblasts, C for collagen, D absorbs Ca²⁺.'],
+[8,'Greenstick fracture?','Partial break, one side; common in children.'],
+[8,'Number of C, T, L vertebrae?','7, 12, 5.'],
+[8,'True, false, floating ribs?','True 1–7, false 8–12, floating 11–12.'],
+[8,'Atlas: identifying features?','No body, no spinous process. Nods "yes".'],
+[8,'Axis feature?','Dens; atlas pivots on it for "no".'],
+[8,'Ulna medial or lateral?','Medial (pinky side).'],
+[8,'Hip bone = fusion of?','Ilium, ischium, pubis.'],
+[8,'Female vs male pelvis (2 differences)?','Female: lighter, oval inlet, subpubic angle >80°, wide sciatic notch. Male: heavier, heart-shaped, narrow.'],
+[8,'Baby vs adult skeleton?','Baby: fontanelles, small face, no mastoid, epiphyseal plates, ~300 bones.'],
+[8,'Ribs: what bone shape?','Flat.'],
+[9,'Synarthrotic / amphiarthrotic / diarthrotic?','Immovable / slightly movable / freely movable.'],
+[9,'Pubic symphysis classification?','Cartilaginous, symphysis, amphiarthrotic.'],
+[9,'Tooth in socket?','Fibrous, gomphosis, immovable.'],
+[9,'Distal tibia and fibula?','Fibrous, syndesmosis, very little.'],
+[9,'First rib and sternum?','Cartilaginous, synchondrosis, none.'],
+[9,'Proximal radius and ulna?','Synovial, pivot, rotation.'],
+[9,'Thumb CMC (1st metacarpal + trapezium)?','Synovial, saddle.'],
+[9,'Wrist joint type?','Condyloid (ellipsoidal): angular + circumduction.'],
+[9,'Synovial joint parts?','Capsule, synovial membrane/fluid, articular cartilage, ligaments, menisci, bursae.'],
+[9,'Supination is what movement type?','Rotation (of the radius).'],
+[9,'Lever class trick?','F-L-E, 1-2-3: what\'s in the middle.'],
+[9,'Biceps curl lever class?','3rd (effort in middle).'],
+[9,'Tiptoe lever class?','2nd (load in middle).'],
+[9,'Triceps extending forearm?','1st (fulcrum in middle).'],
+[9,'MA formula?','Effort arm ÷ load arm.'],
+[9,'MA: effort 5 cm, load 25 cm?','1/5 → speed lever.'],
+[9,'Force to hold 4 kg if MA = 1/10?','4 ÷ 1/10 = 40 kg.'],
+[9,'Trade-off of a speed lever?','Fast and far, but needs more force.'],
+[9,'Agonist / antagonist / synergist in elbow flexion?','Biceps / triceps / brachialis.'],
+[10,'Connective wraps outside → in?','Fascia, epimysium, perimysium, endomysium.'],
+[10,'Perimysium wraps?','A fascicle.'],
+[10,'Endomysium wraps?','One muscle fibre.'],
+[10,'T tubule function?','Carries the action potential deep into the fibre.'],
+[10,'Triad?','One T tubule + two terminal cisterns of SR.'],
+[10,'I band?','Light, thin filaments only. Shrinks in contraction.'],
+[10,'A band?','Dark, full length of thick filaments. Stays the same.'],
+[10,'H zone?','Thick filaments only, middle of A band. Shrinks.'],
+[10,'Troponin vs tropomyosin?','Troponin binds Ca²⁺. Tropomyosin covers actin\'s binding sites.'],
+[10,'Moving jaw backward?','Retraction.'],
+[10,'Nodding "yes" joint?','Atlanto-occipital.'],
+[10,'Dorsiflexion vs plantarflexion?','Toes up vs toes down.'],
+[10,'Inversion vs eversion?','Sole inward vs outward.'],
+[10,'4 factors determining movement?','Joint type, fibre orientation, other muscles, tension.'],
+[10,'6 naming criteria?','Direction, location, size, # origins, shape, origin/insertion.'],
+[11,'NMJ neurotransmitter and receptor?','ACh; receptors are ligand-gated Na⁺ channels on the motor end plate.'],
+[11,'Where does Ca²⁺ come from in skeletal muscle?','Sarcoplasmic reticulum.'],
+[11,'Role of ATP in contraction?','Binds myosin to detach it; splitting ATP re-cocks the head.'],
+[11,'Muscle relaxation steps?','ACh broken down, Ca²⁺ pumped back into SR, tropomyosin re-covers sites.'],
+[11,'What shrinks in contraction?','I band, H zone; Z lines move closer. A band stays.'],
+[11,'Muscle tone?','Low resting tension that keeps muscles ready and maintains posture.'],
+[11,'Atrophy vs hypertrophy vs dystrophy?','Shrink / grow / inherited degeneration.'],
+[11,'Intercalated discs contain?','Gap junctions (electrical) + desmosomes (hold cells).'],
+[11,'Functional syncytium?','Cardiac cells contract as one unit via gap junctions.'],
+[11,'Autorhythmicity?','Pacemaker cells depolarize on their own; heart sets its own beat.'],
+[11,'Smooth muscle Ca²⁺ binds?','Calmodulin (not troponin).'],
+[11,'Dense bodies?','Smooth muscle anchor points, like Z discs.'],
+[11,'NE vs ACh on bronchioles?','NE (sympathetic) dilates; ACh (parasympathetic) constricts.'],
+[11,'Oxytocin on smooth muscle?','Contracts uterus in labour and mammary ducts.'],
+[11,'Peristalsis?','Waves of circular + longitudinal smooth muscle pushing contents through hollow organs.']];
+const sel=$('#fw');sel.innerHTML='<option value="0">All weeks</option>'+W.map(w=>`<option value="${w.n}">Week ${w.n}: ${w.t}</option>`).join('');
+let missed=new Set(ls.get('missed',[]));
+let q=[],cur=null,flip=false,done=0,total=0,right=0;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function build(onlyMiss){const w=+sel.value;let ids=C.map((c,i)=>i).filter(i=>!w||C[i][0]===w);if(onlyMiss)ids=ids.filter(i=>missed.has(i));q=shuffle(ids);total=q.length;done=0;right=0;next()}
+function next(){cur=q.shift();flip=false;draw()}
+function draw(){const fc=$('#fc');
+ $('#fbar').style.width=(total?done/total*100:0)+'%';
+ $('#fstat').textContent=total?`${done} of ${total} cleared · ${q.length+(cur!=null?1:0)} left · ${missed.size} on your miss list`:'';
+ if(cur==null){fc.innerHTML=total?`<div class="q">Deck cleared. ${right} of ${total} right first try.</div><small style="margin-top:12px">Tap "Only my misses" to drill the ones you missed.</small>`:'<div class="q">No cards here yet.</div><small style="margin-top:12px">Your miss list is empty. Pick a week and go.</small>';$('#fbtn').hidden=true;return}
+ $('#fbtn').hidden=false;const c=C[cur];
+ fc.innerHTML=`<small>Week ${c[0]}</small><div class="q">${c[1]}</div>${flip?`<div class="a">${c[2]}</div>`:''}`;
+ $('#fflip').textContent=flip?'Hide answer':'Show answer'}
+function grade(ok){if(cur==null)return;if(!flip){flip=true;draw();return}
+ if(ok){if(!C[cur].tried)right++;C[cur].tried=0;done++;missed.delete(cur)}else{missed.add(cur);C[cur].tried=1;q.splice(Math.min(3,q.length),0,cur)}
+ ls.set('missed',[...missed]);next()}
+$('#fc').onclick=()=>{flip=!flip;draw()};$('#fflip').onclick=()=>{flip=!flip;draw()};
+$('#fyes').onclick=()=>grade(true);$('#fno').onclick=()=>grade(false);
+$('#fshuf').onclick=()=>build(false);$('#fmiss').onclick=()=>build(true);sel.onchange=()=>build(false);
+document.addEventListener('keydown',e=>{if(!$('#cards').classList.contains('on')||e.target.tagName==='SELECT')return;if(e.key===' '){e.preventDefault();flip=!flip;draw()}else if(e.key==='ArrowRight')grade(true);else if(e.key==='ArrowLeft')grade(false)});
+build(false);
+
+/* ---------- T/F drill ---------- */
+const T=[
+['Hydrogen gas (H₂) is a compound.',0,'H₂ is a molecule of one element. Compound = 2+ different elements.'],
+['The monomers of DNA are held together by peptide bonds.',0,'Peptide bonds join amino acids. Nucleotides join by sugar–phosphate bonds.'],
+['In all atoms the number of protons equals the number of neutrons.',0,'Protons = electrons in a neutral atom. Na has 11p, 12n.'],
+['Humans store excess glucose as starch.',0,'Glycogen. Starch is the plant store.'],
+['Water is a source of energy for the body.',0,'Water has no calories. It is a solvent, coolant, lubricant, reactant.'],
+['Extracellular fluid is about one third of total body water.',1,'⅔ ICF, ⅓ ECF.'],
+['Glucose enters cells by simple diffusion.',0,'Facilitated diffusion via a carrier protein.'],
+['O₂ and CO₂ cross the membrane directly through the phospholipid bilayer.',1,'Small and non-polar.'],
+['A red blood cell placed in a hypotonic solution shrinks.',0,'It swells (water moves in). Hypertonic makes it shrink.'],
+['The nucleolus contains hydrolytic enzymes that digest worn-out organelles.',0,'That is the lysosome. Nucleolus makes rRNA.'],
+['The Na⁺/K⁺ pump moves 3 Na⁺ out and 2 K⁺ in using ATP.',1,'Primary active transport.'],
+['Membrane carbohydrates are found on both surfaces of the membrane.',0,'Outer surface only.'],
+['Epithelial tissue contains blood vessels.',0,'Epithelium is avascular.'],
+['Cardiac muscle is found in the walls of blood vessels.',0,'Smooth muscle is in vessel walls. Cardiac is only in the heart.'],
+['The lining of the mouth is non-keratinized stratified squamous epithelium.',1,'Many layers for abrasion.'],
+['Positive feedback returns a variable to its set point.',0,'Negative feedback does. Positive amplifies (childbirth).'],
+['The knee is proximal to the hip.',0,'Distal.'],
+['A parasagittal plane divides the body into equal left and right halves.',0,'Midsagittal = equal. Parasagittal = unequal.'],
+['Cranial nerves are part of the CNS.',0,'All nerves are PNS.'],
+['Gray matter contains many myelinated axons.',0,'Myelinated axons = white matter.'],
+['The dura mater is the meninx closest to the skull.',1,'Dura, arachnoid, pia from outside in.'],
+['The knee-jerk reflex is processed in the cerebrum.',0,'Spinal cord only.'],
+['Neurotransmitter exocytosis is triggered by K⁺ entering the axon terminal.',0,'Ca²⁺ entry triggers it.'],
+['Ganglia are clusters of neuron cell bodies in the PNS.',1,'CNS equivalent = nucleus.'],
+['Bundles of axons in the spinal cord are called tracts.',1,'CNS = tract; PNS = nerve.'],
+['Schwann cells are glial cells of the PNS.',1,'Oligodendrocytes are CNS.'],
+['Parasympathetic stimulation increases airflow through the lungs.',0,'It decreases airflow. Sympathetic increases it.'],
+['Depolarization is caused by K⁺ leaving the neuron.',0,'Na⁺ entering. K⁺ leaving = repolarization.'],
+['The thalamus relays all sensory information, including smell.',0,'Smell skips the thalamus.'],
+['When viewing a near object the ciliary muscle relaxes.',0,'It contracts and the lens bulges.'],
+['The fovea contains only cones.',1,'Sharpest vision.'],
+['The bony labyrinth is filled with endolymph.',0,'Perilymph. Membranous = endolymph.'],
+['The round window equalizes pressure in the middle ear.',0,'Eustachian tube equalizes. Round window releases the cochlear wave.'],
+['Hearing is perceived in the parietal lobe.',0,'Temporal lobe.'],
+['The malleus is attached to the tympanic membrane.',1,'Eardrum → malleus → incus → stapes.'],
+['The stratum lucidum is found in all skin.',0,'Thick skin only (palms, soles).'],
+['Melanocytes are located in the stratum basale.',1,'They make melanin there.'],
+['Synthesis of vitamin D is a function of the skeletal system.',0,'That is the skin.'],
+['Ribs are flat bones.',1,'So are sternum, scapula, cranial bones.'],
+['Haversian canals are found in spongy bone.',0,'Compact bone (osteons) only.'],
+['The primary ossification centre forms in the epiphysis.',0,'Diaphysis. Secondary centres = epiphyses.'],
+['The ulna is the medial bone of the forearm.',1,'Pinky side.'],
+['The atlas has no vertebral body.',1,'And no spinous process.'],
+['A symphysis is a synarthrotic joint.',0,'Amphiarthrotic (slightly movable).'],
+['A gomphosis is a cartilaginous joint.',0,'Fibrous (periodontal ligament).'],
+['The biceps flexing the forearm is a third-class lever.',1,'Effort in the middle.'],
+['Standing on tiptoes is a third-class lever.',0,'Second class: load in the middle.'],
+['A lever with MA less than 1 is a power lever.',0,'Speed lever. MA > 1 = power.'],
+['Nodding "yes" occurs at the atlantoaxial joint.',0,'Atlanto-occipital. Atlantoaxial = "no".'],
+['Moving the mandible backward is protraction.',0,'Retraction.'],
+['The perimysium surrounds an individual muscle fibre.',0,'Endomysium. Perimysium wraps a fascicle.'],
+['During contraction the A band shortens.',0,'A band stays the same. I band and H zone shrink.'],
+['In skeletal muscle, Ca²⁺ binds tropomyosin.',0,'Ca²⁺ binds troponin, which moves tropomyosin.'],
+['In smooth muscle, Ca²⁺ binds calmodulin.',1,'Not troponin.'],
+['ATP is required for myosin to detach from actin.',1,'Without ATP, cross bridges lock (rigor).'],
+['Cardiac muscle cells are joined by intercalated discs containing gap junctions.',1,'They contract as a functional syncytium.']];
+let tq=[],ti=null,tok=0,tn=0;
+function tStart(){tq=shuffle(T.map((x,i)=>i));tok=0;tn=0;tNext()}
+function tNext(){ti=tq.shift();$('#tfb').innerHTML='';$('#tN').hidden=true;$('#tT').hidden=$('#tF').hidden=false;
+ $('#tbar').style.width=(tn/T.length*100)+'%';$('#tstat').textContent=`${tn} of ${T.length} · ${tok} right`;
+ $('#tq').textContent=ti==null?`Done: ${tok} of ${T.length}. Restart and aim higher.`:T[ti][0];if(ti==null)$('#tT').hidden=$('#tF').hidden=true}
+function tAns(v){if(ti==null)return;const [s,a,why]=T[ti],ok=v===a;tn++;if(ok)tok++;else tq.splice(Math.min(5,tq.length),0,ti);
+ $('#tfb').innerHTML=`<div class="fb ${ok?'y':'n'}"><b>${ok?'Right':'Wrong'}: it is ${a?'TRUE':'FALSE'}.</b> ${why}${ok?'':' <span class="mute">(This one will come back.)</span>'}</div>`;
+ $('#tT').hidden=$('#tF').hidden=true;$('#tN').hidden=false;$('#tN').focus();$('#tstat').textContent=`${tn} answered · ${tok} right`}
+$('#tT').onclick=()=>tAns(1);$('#tF').onclick=()=>tAns(0);$('#tN').onclick=tNext;$('#tR').onclick=tStart;tStart();
+
+/* ---------- long answers ---------- */
+const L=[
+['Explain the process of skeletal muscle contraction, from the nerve impulse to the sliding of filaments.','Week 11 · very likely',[
+'Action potential reaches the axon terminal of the motor neuron; Ca²⁺ enters the terminal.','ACh is released by exocytosis into the synaptic cleft and binds ACh receptors (ligand-gated Na⁺ channels) on the motor end plate.','Na⁺ enters → muscle action potential spreads along the sarcolemma and down the T tubules.','The sarcoplasmic reticulum releases Ca²⁺.','Ca²⁺ binds troponin → troponin moves tropomyosin off the myosin-binding sites on actin.','Myosin heads bind actin (cross bridges) and do the power stroke, pulling thin filaments toward the M line.','ATP binds myosin → head detaches; ATP is split → head re-cocks; cycle repeats while Ca²⁺ is present.','Result: Z lines move closer; I band and H zone shrink; A band stays the same.','Relaxation: ACh broken down, Ca²⁺ pumped back into SR, tropomyosin re-covers sites.']],
+['Describe how a neuron generates and conducts an action potential. Include the resting membrane potential.','Week 5 · very likely',[
+'Resting potential ≈ −70 mV, kept by leaky K⁺ channels, the Na⁺/K⁺ pump (3 Na⁺ out, 2 K⁺ in) and trapped negative proteins.','A stimulus brings the membrane to threshold ≈ −55 mV.','Voltage-gated Na⁺ channels open; Na⁺ rushes in → depolarization to ≈ +30 mV.','Na⁺ channels inactivate; voltage-gated K⁺ channels open; K⁺ flows out → repolarization.','K⁺ overshoot → hyperpolarization, then the resting potential is restored.','Conduction: depolarization spreads to the next patch; refractory periods behind it keep it one-way.','Myelinated axons: saltatory conduction, jumping node to node of Ranvier (faster, less energy).']],
+['Describe the components of a reflex arc and explain how it works using the knee-jerk reflex.','Week 5',[
+'Receptor: stretch receptor (muscle spindle) in the quadriceps detects the tap on the patellar tendon.','Sensory neuron carries the impulse to the spinal cord through the dorsal root.','Integration centre: gray matter of the spinal cord (knee jerk = synapse directly on motor neuron; others use an interneuron).','Motor neuron leaves through the ventral root.','Effector: quadriceps contracts → leg kicks.','Fast and automatic because it does not go through the brain.']],
+['Explain neurotransmission at a chemical synapse and name three neurotransmitters.','Week 5',[
+'Action potential reaches the axon terminal.','Voltage-gated Ca²⁺ channels open; Ca²⁺ enters.','Vesicles fuse and release neurotransmitter by exocytosis into the cleft.','Neurotransmitter binds ligand-gated channels on the postsynaptic cell → ions flow → new signal (excitatory or inhibitory).','Removed by reuptake, enzyme breakdown, or diffusion.','Examples: glutamate (excitatory), GABA (inhibitory, brain), glycine (inhibitory, spinal cord), acetylcholine.']],
+['Describe three types of levers, give a body example of each, and calculate the force needed: biceps inserts 5 cm from the elbow, 2 kg held 35 cm away.','Week 9 · calculation likely',[
+'Lever = bone; fulcrum = joint; effort = muscle pull at insertion; resistance = load.','1st class: fulcrum in the middle (tilting head back at atlanto-occipital joint; triceps extending the forearm).','2nd class: load in the middle (rising onto tiptoes); power lever, MA > 1.','3rd class: effort in the middle (biceps flexing forearm); speed lever, MA < 1, most common.','MA = effort arm ÷ load arm = 5 ÷ 35 = 1/7.','Force = load ÷ MA = 2 kg ÷ 1/7 = 14 kg.','Trade-off: speed levers move the load fast and far but need more force.']],
+['Describe the structure of a synovial joint using the knee, and name the six types of synovial joints with examples.','Week 9',[
+'Articular capsule encloses the joint.','Synovial membrane secretes synovial fluid → lubricates, nourishes cartilage, cushions.','Articular (hyaline) cartilage → reduces friction.','Ligaments (cruciate, collateral) → hold bone to bone.','Menisci (fibrocartilage) → help femur and tibia fit, absorb shock.','Bursae → reduce friction between tendons and bone.','Types: plane (carpals, gliding), hinge (elbow, knee), pivot (atlas–axis, rotation), condyloid (wrist), saddle (thumb CMC), ball-and-socket (shoulder, hip).']],
+['Compare intramembranous and endochondral ossification and explain how a long bone grows in length and width.','Week 8',[
+'Ossification = bone formation.','Intramembranous: bone forms directly from mesenchyme → flat skull bones, facial bones, clavicles.','Endochondral: a hyaline cartilage model is replaced by bone → most bones. Primary centre in diaphysis, secondary in epiphyses.','Length: at the epiphyseal plate chondrocytes multiply, enlarge, calcify and die; osteoblasts lay bone. Stops when plate closes (~18 F, ~21 M) → epiphyseal line.','Width (appositional): osteoblasts add bone under the periosteum; osteoclasts widen the medullary cavity.','Factors: vitamin A (osteoblasts), C (collagen), D (Ca²⁺ absorption), growth hormone and sex hormones.']],
+['Describe the physiology of hearing, from sound wave to brain.','Week 7',[
+'Auricle collects sound → ear canal → tympanic membrane vibrates.','Ossicles (malleus → incus → stapes) amplify; stapes pushes the oval window.','Pressure waves in perilymph of scala vestibuli.','Basilar membrane vibrates; hair cells of the organ of Corti bend against the tectorial membrane.','K⁺ from endolymph enters hair cells → depolarization → neurotransmitter release.','Cochlear branch of CN VIII → auditory cortex in the temporal lobe.','Wave exits via scala tympani; round window bulges to release it.','Base = high pitch; apex = low pitch.']],
+['Describe the image formation on the retina and the visual pathway to the brain.','Week 6',[
+'Refraction: cornea (~75%) and lens bend light onto the retina.','Accommodation: near objects → ciliary muscle contracts, lens bulges; far → relaxes, lens flattens.','Pupil constriction for near vision; convergence of both eyes inward.','Photoreceptors: rods (dim, no colour, periphery) and cones (bright, colour, fovea).','Pathway: optic nerve → optic chiasm (nasal fibres cross) → optic tract → thalamus → visual cortex (occipital lobe).','Left visual cortex sees the right visual field.']],
+['Compare the structure and contraction of skeletal, cardiac and smooth muscle.','Week 3 + 11',[
+'Skeletal: long, cylindrical, striated, many peripheral nuclei, voluntary; Ca²⁺ from SR binds troponin.','Cardiac: short, branched, striated, 1 central nucleus, intercalated discs (gap junctions + desmosomes), functional syncytium, autorhythmic pacemakers, aerobic only; Ca²⁺ binds troponin.','Smooth: spindle, 1 nucleus, no striations, dense bodies, involuntary; Ca²⁺ from ECF + SR binds calmodulin; gap junctions; some self-excitable; peristalsis in hollow organs.','Control of smooth: autonomic varicosities (ACh, NE) and hormones (gastrin, CCK, oxytocin).']],
+['Explain negative and positive feedback with one example each. Label the parts of the loop.','Week 4',[
+'Feedback loop: stimulus → receptor → control centre (compares to set point) → effector → response.','Negative feedback reverses the change. Example: body temperature drops → thermoreceptors → hypothalamus → skeletal muscles shiver, skin vessels constrict → temperature rises back to ~37 °C.','Positive feedback amplifies until an event ends it. Example: childbirth → stretch of cervix → oxytocin → stronger contractions → more stretch → ends with birth.','Homeostasis keeps the internal environment (ECF) in a normal range so cells can function.']],
+['Describe membrane transport: passive vs active, with examples. Explain what happens to an RBC in hypertonic, hypotonic and isotonic solutions.','Week 2',[
+'Passive = no energy, down the gradient: simple diffusion (O₂, CO₂ through bilayer), facilitated (ions via channels; glucose via carriers), osmosis (water toward higher solute).','Active = energy: primary (ATP directly, Na⁺/K⁺ pump 3 out 2 in), secondary (Na⁺ gradient drives glucose), exocytosis, endocytosis (phago, pino, receptor-mediated).','Hypertonic → water leaves, cell shrinks (crenates).','Hypotonic → water enters, cell swells, may lyse.','Isotonic (0.9% NaCl) → no net change.']],
+['Calculate total body water, ECF, ICF and plasma for a 70 kg male. Show all work.','Week 1 · calculation',[
+'Total body water = 60% × 70 kg = 42 kg = 42 L (1 kg water = 1 L).','ICF = ⅔ × 42 = 28 L.','ECF = ⅓ × 42 = 14 L.','Interstitial = ⅘ of ECF = 11.2 L.','Plasma = ⅕ of ECF = 2.8 L.','Write each formula before the number.']],
+['Describe the structure of the four classes of organic molecules and state one function of each (with a verb).','Week 1',[
+'Carbohydrates: C, H, O in 1:2:1; monosaccharides → polysaccharides. Glucose is broken down to make ATP; glycogen stores glucose.','Lipids: mostly C and H, hydrophobic. Triglycerides store energy and insulate; phospholipids form membranes; steroids act as hormones.','Proteins: amino acids joined by peptide bonds, folded. Enzymes speed up reactions; hemoglobin carries O₂.','Nucleic acids: nucleotides (sugar, phosphate, base). DNA stores genetic info that codes for proteins; RNA carries instructions to ribosomes; ATP releases energy for cell work.']]];
+$('#la').innerHTML=L.map(([q,tag,pts],i)=>`<details><summary>${i+1}. ${q} <span class="pts">${tag}</span></summary><div class="in"><ol>${pts.map(p=>`<li>${p}</li>`).join('')}</ol></div></details>`).join('');
+
+/* ---------- tabs ---------- */
+const tabs=['plan','sheet','cards','tf','long'];
+function show(t){if(!tabs.includes(t))t='plan';document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));ls.set('tab',t)}
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b){show(b.dataset.t);if(location.hash!=='#'+b.dataset.t)history.replaceState(null,'','#'+b.dataset.t);window.scrollTo(0,0)}};
+const h=location.hash.slice(1);show(tabs.includes(h)?h:ls.get('tab','plan'));
+}
+</script>
+</body>
+</html>
