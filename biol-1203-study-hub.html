@@ -1162,9 +1162,10 @@ const seenN=id=>seen[id]||0;
 function markSeen(ids){ids.forEach(i=>{seen[i]=(seen[i]||0)+1});save(COURSE.key+'seen',seen)}
 const fresh=list=>sh([...list]).sort((a,b)=>seenN(a.id)-seenN(b.id));
 function take(list,n){if(n==='all'||list.length<=n)return sh(list);const by={};fresh(list).forEach(x=>(by[x.w]=by[x.w]||[]).push(x));const ks=Object.keys(by),out=[];let r=0;while(out.length<n){let any=false;for(const k of ks){if(by[k][r]){out.push(by[k][r]);any=true;if(out.length>=n)break}}if(!any)break;r++}return out}
-function fullPool(build){const base=ALL.filter(x=>on.has(x.w)&&(x.t!=='label'&&x.t!=='pic')&&inLvl(x));if(!build){const extra=S.lvl==='e'?0:new Set(LAB.filter(x=>on.has(x.w)&&!x.diag.startsWith('pig')).map(x=>x.diag)).size+Math.min(3,TIS.filter(x=>on.has(x.w)).length);return base.length+extra}
-let pics=[];if(S.lvl!=='e'){const ds=[...new Set(LAB.filter(x=>on.has(x.w)&&!x.diag.startsWith('pig')).map(x=>x.diag))];ds.forEach(d=>pics.push(sh(LAB.filter(x=>x.diag===d))[0]));pics.push(...sh(TIS.filter(x=>on.has(x.w))).slice(0,3))}
-const n=S.len==='all'?'all':+S.len;return take([...base,...pics],n)}
+// lab questions belong only to the Lab practical and Lab mock final modes
+function isLab(x){return!!(x&&(x.lab||x.limg||x.stn||x.t==='label'||(x.src&&/^lab\b/i.test(srcTxt(x.src)))))}
+function fullPool(build){const base=ALL.filter(x=>on.has(x.w)&&(x.t!=='label'&&x.t!=='pic')&&inLvl(x)&&!isLab(x));if(!build)return base.length;
+const n=S.len==='all'?'all':+S.len;return take(base,n)}
 // ---------- lab stations ----------
 function stationPool(weeks){const st=[];const ws=weeks||on;
 const byDiag={};LAB.filter(x=>ws.has(x.w)).forEach(x=>(byDiag[x.diag]=byDiag[x.diag]||[]).push(x));
@@ -1193,16 +1194,16 @@ else if(x.t==='order'){x.posOk=x.cur.filter((it,k)=>it.k===k).length;s=x.posOk==
 else if(x.t==='label'){if(!Q.pin&&!timeout)return{err:'Tap a numbered box first'};if(Q.pin)x.pinName=Q.pin.dataset.name;s=Q.pin&&Q.pin.dataset.name===x.target?1:0}
 else if(x.t==='typed'){const el=$('inp');const v=el?el.value:'';if(v.trim().split(/\s+/).length<3&&!timeout)return{err:'Write at least a sentence first'};x.given=v;x.hits=keyHits(x,v);s=Math.min(1,x.hits.filter(Boolean).length/x.need)}
 return{s}}
-function quickPool(){const d=sh(dueIds().map(id=>BYID[id]).filter(x=>['mc','tf','fill','pic'].includes(x.t)));let wk=weakWeeks();if(!wk.length)wk=[...on];const rest=fresh(ALL.filter(x=>wk.includes(x.w)&&['mc','tf','fill'].includes(x.t)&&!d.includes(x)));return[...d,...rest]}
-function longPool(build){const list=LA.filter(x=>on.has(x.w));if(!build)return list.length;return take(list,S.lenL==='all'?'all':+S.lenL)}
+function quickPool(){const d=sh(dueIds().map(id=>BYID[id]).filter(x=>x&&['mc','tf','fill','pic'].includes(x.t)&&!isLab(x)));let wk=weakWeeks();if(!wk.length)wk=[...on];const rest=fresh(ALL.filter(x=>wk.includes(x.w)&&['mc','tf','fill'].includes(x.t)&&!d.includes(x)&&!isLab(x)));return[...d,...rest]}
+function longPool(build){const list=LA.filter(x=>on.has(x.w)&&!isLab(x));if(!build)return list.length;return take(list,S.lenL==='all'?'all':+S.lenL)}
 function mix(list){const tf=sh(list.filter(x=>x.t==='tf')),ot=sh(list.filter(x=>x.t!=='tf')),out=[];let a=0,b=0;for(let k=0;k<list.length;k++){const wantTf=tf.length&&(b>=ot.length||(a+1)/tf.length<=(b+1)/ot.length);out.push(wantTf?tf[a++]:ot[b++])}
 for(let k=1;k<out.length;k++){if(out[k].w===out[k-1].w||out[k].t===out[k-1].t&&out[k].t!=='mc'){for(let j=k+1;j<out.length;j++){if(out[j].w!==out[k-1].w&&out[j].t!==out[k-1].t){[out[k],out[j]]=[out[j],out[k]];break}}}}return out}
 function inst(q,flags){const x=Object.assign({},q,flags||{});if(q.o){let o=q.o.map((t,m)=>({t,c:m===q.c}));if(q.t!=='tf')o=sh(o);x.opts=o}if(q.t==='order')x.cur=sh(q.items.map((t,k)=>({t,k})));if(x.cur&&x.cur.every((it,k)=>it.k===k)&&x.cur.length>1)x.cur.reverse();return x}
 let Q=null; // running quiz state
 function begin(list,mode){
 if(!list.length){$('count').textContent='No questions: pick at least one week';return}
-let items=list.map(q=>inst(q));
-if(mode==='full'&&S.back){const have=new Set(items.map(x=>x.id));const back=sh(dueIds().filter(id=>!have.has(id)).map(id=>BYID[id]).filter(q=>on.has(q.w))).slice(0,8);items.push(...back.map(q=>inst(q,{back:true})))}
+let items=list.filter(q=>!OMIT[q.id]).map(q=>inst(q));
+if(mode==='full'&&S.back){const have=new Set(items.map(x=>x.id));const back=sh(dueIds().filter(id=>!have.has(id)).map(id=>BYID[id]).filter(q=>q&&on.has(q.w)&&!isLab(q))).slice(0,8);items.push(...back.map(q=>inst(q,{back:true})))}
 if(mode!=='quick'&&mode!=='mock'&&mode!=='lab'&&mode!=='labfinal')items=mix(items);
 const ex=mode==='mock';const lf=mode==='labfinal';Q={mode,exam:ex,nofb:lf,stSeen:new Set(),nst:new Set(items.map(x=>x.stnNo)).size,order:items,i:0,rec:[],usedFu:new Set(),conf:!ex&&!lf&&mode!=='quick'&&S.conf,exp:!ex&&!lf&&mode!=='quick'&&S.exp,timer:mode==='lab'&&S.timer&&P.stLen>0,stTimer:lf&&S.timerF!==false&&P.stLen>0,end:mode==='quick'?Date.now()+5*60*1000:ex?Date.now()+150*60*1000:0,start:Date.now(),lvl:S.lvl};
 ['setup','res','mres','calc','cards','flash','dashp','histp','setp','revp','studyp','cramp'].forEach(s=>$(s).hidden=true);$('quiz').hidden=false;show();window.scrollTo({top:0})}
@@ -1389,7 +1390,7 @@ $('mBack').onclick=()=>{$('mres').hidden=true;$('setup').hidden=false;S.mode='mo
 
 
 // ---------- one-page mock exam ----------
-function buildMock(){const byW={};fresh(MCP).forEach(x=>(byW[x.w]=byW[x.w]||[]).push(x));const ws=sh(Object.keys(byW));const A=[];let r=0;
+function buildMock(){const byW={};fresh(MCP.filter(x=>!isLab(x)&&!OMIT[x.id])).forEach(x=>(byW[x.w]=byW[x.w]||[]).push(x));const ws=sh(Object.keys(byW));const A=[];let r=0;
 while(A.length<40){let any=false;for(const w of ws){if(byW[w][r]){A.push(byW[w][r]);any=true;if(A.length>=40)break}}if(!any)break;r++}
 A.sort((a,b)=>a.w-b.w);
 const lw={};fresh(LA.filter(x=>!x.lab)).forEach(x=>(lw[x.w]=lw[x.w]||[]).push(x));let left=50,B=[],used=new Set();
@@ -1511,6 +1512,14 @@ const ch=$('chain');if(x.stnNo){const sib=Q.order.filter(y=>y.stnNo===x.stnNo);c
 if(!Q.exam&&!Q.nofb&&Q.mode!=='quick'&&x.t!=='typed'&&!Q.checked){const b=document.createElement('button');b.type='button';b.className='ghost';b.id='teachAny';b.textContent='Teach me';b.onclick=()=>teachAny(x);$('acts').prepend(b)}
 if(Q.backFill===x||(x._was&&!Q.rec.some(r=>r.x===x))){Q.backFill=null;try{if(x.opts&&x.picked>=0){const bs=$('ans').querySelectorAll('.opt');if(bs[x.picked])bs[x.picked].click()}else if(x.t==='fill'||x.t==='typed'){if($('inp')&&x.given)$('inp').value=x.given}else if(x.t==='label'&&x.pinName){const p=[...document.querySelectorAll('.lab .pin')].find(p=>p.dataset.name===x.pinName);if(p)p.click()}}catch(e){}}}
 $('flagBtn').onclick=()=>{if(!Q)return;const x=Q.order[Q.i];setFlag(x,!FLAGS[x.id]);$('flagBtn').textContent=FLAGS[x.id]?'⚑ Flagged':'⚑ Flag'};
+// ---------- omit a question (confirmed), restorable in Settings ----------
+let OMIT=load('biol1203omit',{});if(!OMIT||typeof OMIT!=='object'||Array.isArray(OMIT))OMIT={};
+const saveOmit=()=>save('biol1203omit',OMIT);
+(function(){const b=document.createElement('button');b.type='button';b.className=$('flagBtn').className;b.id='omitBtn';b.textContent='⊘ Omit';$('flagBtn').after(b);
+b.onclick=()=>{if(!Q||$('omitAsk'))return;const x=Q.order[Q.i];const d=document.createElement('div');d.className='box';d.id='omitAsk';d.innerHTML='<p style="margin:0 0 8px">Omit this question from every mode?</p><p class="hint" style="margin:0 0 8px">'+esc(x.q)+'</p><p class="hint" style="margin:0 0 8px">You can bring it back in Settings, under Omitted questions.</p><div class="row"><button class="go small" type="button" id="omitYes">Yes, omit it</button><button class="ghost small" type="button" id="omitNo">Cancel</button></div>';$('acts').after(d);$('omitNo').onclick=()=>d.remove();$('omitYes').onclick=()=>{d.remove();doOmit(x)}}})();
+function doOmit(x){if(!Q)return;OMIT[x.id]={q:x.q,ts:Date.now(),mode:Q.mode};saveOmit();clearTick();Q.rec=Q.rec.filter(r=>r.x.id!==x.id);Q.order=Q.order.filter((y,k)=>k<Q.i||y.id!==x.id);if(Q.i<Q.order.length)show();else results()}
+const _show2=show;show=function(){const a=$('omitAsk');if(a)a.remove();_show2();$('omitBtn').hidden=!!(Q&&Q.exam)};
+const _setPage=setPage;setPage=function(){_setPage();const ids=Object.keys(OMIT);const d=document.createElement('div');d.innerHTML='<h3 class="rh">Omitted questions</h3>'+(ids.length?'<ul class="miss">'+ids.map(id=>`<li><b>${esc(OMIT[id].q||id)}</b><span><button class="ghost small" type="button" data-un="${esc(id)}">Bring back</button></span></li>`).join('')+'</ul>':'<p class="hint">None yet. Use ⊘ Omit during a question to hide one that doesn\'t fit.</p>');d.onclick=e=>{const b=e.target.closest('button[data-un]');if(b){delete OMIT[b.dataset.un];saveOmit();setPage()}};$('setBody').appendChild(d)};
 $('qback').onclick=()=>{if(!Q||!Q.nofb||Q.i<1)return;clearTick();const prev=Q.order[Q.i-1];prev._was=true;const k=Q.rec.findIndex(r=>r.x===prev);if(k>=0)Q.rec.splice(k,1);Q.i--;Q.backFill=prev;show()};
 // ---------- pause and resume ----------
 function pauseQuiz(){if(!Q||Q.exam||$('quiz').hidden)return false;clearTick();const x=Q.order[Q.i];const recd=Q.rec.some(r=>r.x===x);let i=Q.i+(recd?1:0);if(i>=Q.order.length||!Q.rec.length&&i===0&&!recd&&false)return false;
