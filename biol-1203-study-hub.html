@@ -298,6 +298,8 @@ h3.rh{font-size:19px;margin-top:26px}
 <div class="chips" id="lensL"><button type="button" class="chip" data-n="5">5 questions</button><button type="button" class="chip" data-n="10">10 questions</button><button type="button" class="chip" data-n="20">20 questions</button></div>
 </div>
 <div id="muscWrap" hidden>
+<h2 class="sub">How to answer the name</h2>
+<div class="chips" id="musStyle"><button type="button" class="chip" data-s="mc">Multiple choice (pick from 4)</button><button type="button" class="chip" data-s="type">Type it</button></div>
 <h2 class="sub">Muscles</h2>
 <div class="chips" id="musG"><button type="button" class="chip" data-g="upper">Upper torso (Lab 10)</button><button type="button" class="chip" data-g="lower">Trunk and lower limbs (Lab 11)</button></div>
 <h2 class="sub">Also ask me</h2>
@@ -305,7 +307,6 @@ h3.rh{font-size:19px;margin-top:26px}
 <label><input type="checkbox" id="mO"><span>Origin<small>Where the muscle starts (the end that stays still)</small></span></label>
 <label><input type="checkbox" id="mI"><span>Insertion<small>Where it attaches on the bone it moves</small></span></label>
 <label><input type="checkbox" id="mA"><span>Action<small>The movement it makes</small></span></label>
-<label><input type="checkbox" id="mT"><span>Type the muscle name<small>Harder: spell it instead of picking from 4 choices</small></span></label>
 </div>
 </div>
 <div id="optWrap">
@@ -1029,8 +1030,8 @@ const MUSK={o:['origin','Origin'],i:['insertion','Insertion'],a:['action','Actio
 function musStep(m,k){const right=musJ(m[k]);const used=new Set([right.toLowerCase()]);const wrong=[];
 MUS.filter(y=>y!==m).map(y=>({y,d:Math.abs(y[k].length-m[k].length)+(y.g===m.g?0:.5)+Math.random()*.9})).sort((a,b)=>a.d-b.d).map(z=>z.y).forEach(y=>{const v=musJ(y[k]);if(wrong.length<3&&!used.has(v.toLowerCase())){used.add(v.toLowerCase());wrong.push(v)}});
 const pl=m[k].length>1;const q=k==='a'?'What action'+(pl?'s does':' does')+' the '+m.n+' perform?':'What '+(pl?'are the '+MUSK[k][0]+'s':'is the '+MUSK[k][0])+' of the '+m.n+'?';
-const x=MC(m.w,'m','Muscles to know',q,[right,...wrong],m.n+'. '+musAll(m),m.src,'func');x.role=MUSK[k][1];x.musK=k;return x}
-const MUSQ=MUS.map(m=>{const near=msh(MUS.filter(y=>y!==m&&y.g===m.g)).slice(0,3).map(y=>y.n);const x={t:'pic',w:m.w-1,d:'m',topic:'Muscles to know',q:'Name the highlighted muscle.',o:[m.n,...near],c:0,e:m.n+'. '+musAll(m),src:m.src,mt:'id',limg:m.img,key:'mus:'+m.n,photo:true,role:'Identify',mus:m};x.pfus=['o','i','a'].map(k=>musStep(m,k));return x});
+const x=MC(m.w,'m','Muscle: '+m.n,q,[right,...wrong],m.n+'. '+musAll(m),m.src,'func');x.role=MUSK[k][1];x.musK=k;return x}
+const MUSQ=MUS.map(m=>{const near=msh(MUS.filter(y=>y!==m&&y.g===m.g)).slice(0,3).map(y=>y.n);const x={t:'pic',w:m.w-1,d:'m',topic:'Muscle: '+m.n,q:'Name the highlighted muscle.',o:[m.n,...near],c:0,e:m.n+'. '+musAll(m),src:m.src,mt:'id',limg:m.img,key:'mus:'+m.n,photo:true,role:'Identify',mus:m};x.pfus=['o','i','a'].map(k=>musStep(m,k));return x});
 const ALL=[...OLD,...NEW,...TIS,...LAB,...MUSQ];
 NEW.forEach(x=>{if(typeof x.src==='string'&&/^(Lab|Pig Manual)/.test(x.src))x.lab=true});
 ALL.forEach(x=>{x.id=hid(x.q+(x.key||''));(x.pfus||[]).forEach(f=>{f.id=hid('pf'+f.q);f.isFuQ=true});x.fus=[...FUS.filter(f=>x.q.startsWith(f.fu)),...(x.pfus||[])]});
@@ -1159,7 +1160,7 @@ const m=S.mode;$('modes').querySelectorAll('button[data-m]').forEach(b=>b.setAtt
 $('lvWrap').hidden=m!=='full';$('lenLWrap').hidden=m!=='long';[...$('lens').children].forEach(b=>{b.textContent=b.dataset.n==='all'?'All':b.dataset.n+(m==='lab'?' stations':' questions')});[...$('lensL').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===S.lenL));$('lenWrap').hidden=!(m==='full'||m==='lab');$('optWrap').hidden=!(m==='full'||m==='lab'||m==='labfinal');['oBack','oConf','oExp'].forEach(i=>{$(i).closest('label').hidden=m==='labfinal'});$('wkWrap').hidden=m==='calc'||m==='mock'||m==='labfinal'||m==='musc';
 $('tmWrap').hidden=!(m==='lab'||m==='labfinal');$('tmWrap').lastElementChild.innerHTML=m==='labfinal'?'Time each station ('+(P.stLen||60)+' s)<small>A station closes when time is up, like the real final</small>':'Timed questions ('+(P.stLen||60)+' s each)<small>Practise working to the clock</small>';$('wkH').textContent='Weeks';
 $('oBack').checked=S.back;$('oConf').checked=S.conf;$('oExp').checked=S.exp;$('oTimer').checked=m==='labfinal'?S.timerF!==false:S.timer;
-$('muscWrap').hidden=m!=='musc';{const G=S.musG||['upper','lower'];[...$('musG').children].forEach(b=>b.setAttribute('aria-pressed',G.includes(b.dataset.g)));$('mO').checked=!!S.musO;$('mI').checked=!!S.musI;$('mA').checked=!!S.musA;$('mT').checked=!!S.musType}
+$('muscWrap').hidden=m!=='musc';{const G=S.musG||['upper','lower'];[...$('musG').children].forEach(b=>b.setAttribute('aria-pressed',G.includes(b.dataset.g)));$('mO').checked=!!S.musO;$('mI').checked=!!S.musI;$('mA').checked=!!S.musA;[...$('musStyle').children].forEach(b=>b.setAttribute('aria-pressed',(b.dataset.s==='type')===!!S.musType))}
 const n=dueIds().length;$('dueTxt').textContent=n?n+' missed question'+(n>1?'s are':' is')+' waiting to come back':'Nothing waiting right now';
 $('chips').innerHTML=W.map((w,k)=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${on.has(k)}">${short(w)}</button>`).join('');
 const info={flashL:'Flip cards built from your lab manuals, the Pig Manual and the lab questions. Cards you have never rated or marked Not yet come first. Each session is saved to your Dashboard.',flashW:'Flip cards from your weekly slides, graded quizzes and textbook units. Cards you have never rated or marked Not yet come first. Each session is saved to your Dashboard.',flash:'Flip cards from your weekly slides, textbook units and the fetal pig guide ('+FC.length+' cards). Cards you have never rated or marked Not yet come first. Each session is saved to your Dashboard.',long:'Typed long answers from your slides and lab manuals. Questions you have not seen yet come first. Stuck? Press "I\'m not sure: teach me" for a step-by-step walkthrough.',mock:'A new exam each attempt: 40 multiple choice plus 50 marks of long answer, drawn from questions you have not seen yet. Everything is on one page with a 2 h 30 min timer you can pause, an Unanswered only filter, and no answers shown until you submit. Answers save automatically, so you can exit and resume.',full:'',lab:'Stations built from your lab manuals: label the fetal pig photos and answer the chemistry and physiology that goes with each structure, identify cells under the microscope, redo procedures in order, and work lab calculations. Answers are shown after each question, with the lab manual page.',labfinal:'A timed mock of the lab final: 30 stations of about 60 seconds each (pig photos with follow-ups, microscope stations, procedures, calculations and lab questions). 1 mark per label or answer. No answers are shown until the end. Each attempt builds a new set, using stations you have not seen first. Ending early marks the rest blank.',calc:'Practise the calculations from your labs and slides, one step at a time.',quick:'Five minutes, answers move on automatically. Uses your missed questions first, then your weakest weeks from your last quiz (or the weeks you pick).',cards:'',musc:'Each muscle is shown with its name hidden. Name it first, then answer whichever of origin, insertion and action you have switched on. Muscles you have seen least come first, and every answer shows the full card.'};
@@ -1178,7 +1179,8 @@ $('all').onclick=()=>{W.forEach((_,k)=>on.add(k));setup()};
 $('weak').onclick=()=>{const w=weakWeeks();if(!w.length){$('count').textContent='Finish a quiz first, or no weak weeks yet';return}on.clear();w.forEach(k=>on.add(k));setup()};
 [['oBack','back'],['oConf','conf'],['oExp','exp']].forEach(([i,k])=>$(i).onchange=()=>{S[k]=$(i).checked;saveS()});
 $('musG').onclick=e=>{const b=e.target.closest('button[data-g]');if(!b)return;const g=b.dataset.g;let a=S.musG||['upper','lower'];a=a.includes(g)?a.filter(x=>x!==g):[...a,g];if(!a.length)return;S.musG=a;setup()};
-[['mO','musO'],['mI','musI'],['mA','musA'],['mT','musType']].forEach(([i,k])=>$(i).onchange=()=>{S[k]=$(i).checked;setup()});$('oTimer').onchange=()=>{S[S.mode==='labfinal'?'timerF':'timer']=$('oTimer').checked;saveS()};
+$('musStyle').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;S.musType=b.dataset.s==='type';setup()};
+[['mO','musO'],['mI','musI'],['mA','musA']].forEach(([i,k])=>$(i).onchange=()=>{S[k]=$(i).checked;setup()});$('oTimer').onchange=()=>{S[S.mode==='labfinal'?'timerF':'timer']=$('oTimer').checked;saveS()};
 
 // ---------- building a quiz ----------
 let seen=load(COURSE.key+'seen',{});if(!seen||typeof seen!=='object')seen={};
@@ -1203,8 +1205,8 @@ function labPool(build){const all=stationPool(on);if(!build)return all.length;co
 const isPh=s=>s.kind==='pig'||s.kind==='diag'||s.kind==='micro'||s.kind==='musc';const photo=all.filter(isPh),rest=all.filter(s=>!isPh(s));
 const nP=Math.min(photo.length,Math.round(n*.45)),nR=Math.min(rest.length,n-nP);
 return stItems(sh([...take(photo,nP),...take(rest,nR)]))}
-function musItems(){const G=new Set(S.musG&&S.musG.length?S.musG:['upper','lower']);const ks=['o','i','a'].filter(k=>S['mus'+k.toUpperCase()]);
-return fresh(MUSQ.filter(x=>G.has(x.mus.g))).flatMap((x,n)=>{const first=S.musType?Object.assign({},x,{t:'fill',o:undefined,c:undefined,a:[x.mus.n,...(x.mus.al||[])],q:'Type the name of the highlighted muscle.'}):x;
+function musItems(only){const G=new Set(S.musG&&S.musG.length?S.musG:['upper','lower']);const ks=['o','i','a'].filter(k=>S['mus'+k.toUpperCase()]||only);
+return(only||fresh(MUSQ.filter(x=>G.has(x.mus.g)))).flatMap((x,n)=>{const first=S.musType?Object.assign({},x,{t:'fill',o:undefined,c:undefined,a:[x.mus.n,...(x.mus.al||[])],q:'Type the name of the highlighted muscle.'}):x;
 return[first,...x.pfus.filter(f=>ks.includes(f.musK)).map(f=>Object.assign({},f,{isFu:true}))].map(y=>Object.assign({},y,{stn:true,stnNo:n+1,stnId:'S'+x.key}))})}
 function finalItems(){const A=new Set(W.map((_,k)=>k));const all=stationPool(A);const K=k=>all.filter(s=>s.kind===k);
 const want=COURSE.labFinal||[];let pick=[];want.forEach(([k,n])=>pick.push(...take(K(k),n)));
@@ -1618,9 +1620,11 @@ const go=()=>{stQuery=$('stSearch').value.trim();stTopic=null;studyPage()};$('st
 if(stTab==='calc'){B.insertAdjacentHTML('beforeend','<h3 class="rh">Calculation cheat sheet</h3><table class="tbl"><thead><tr><th>What</th><th>Formula</th><th>Example</th></tr></thead><tbody>'+FORMULAS.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')+'</tbody></table><p class="hint">From Labs 2, 3 and 5. Then open the Calculation trainer to practise with new numbers.</p>');return}
 let why='';
 if(stQuery){const res=searchTopics(stQuery);const box=document.createElement('div');box.innerHTML=res.length?`<p class="hint">${res.length} topic${res.length>1?'s':''} match "${esc(stQuery)}":</p><div class="chips">${res.map(t=>`<button type="button" class="chip" data-tp="${esc(t)}" aria-pressed="${t===stTopic}">${esc(t)}</button>`).join('')}</div>`:`<p class="hint">No topic matches "${esc(stQuery)}". Try a shorter word.</p>`;B.appendChild(box);box.onclick=e=>{const b=e.target.closest('button[data-tp]');if(b){stTopic=b.dataset.tp;studyPage()}};if(!stTopic&&res.length&&res.length===1)stTopic=res[0];if(!stTopic)return}
+if(!stTopic&&stTab==='musc'&&MUS.length){const wt=weakTopics('musc').find(x=>x.topic.startsWith('Muscle: '));stTopic=wt?wt.topic:'Muscle: '+fresh(MUSQ)[0].mus.n;why=wt?'Picked because you missed questions on this muscle.':'A muscle you have seen least.'}
 if(!stTopic){stTopic=pickNext(stTab);const wt=weakTopics(stTab).find(x=>x.topic===stTopic);why=wt?'Picked because you missed or flagged questions on it'+(stTab==='all'?'':' in '+modeName(stTab))+'.':'No mistakes recorded yet, so this is a topic you have seen least.'}
 if(!stTopic){B.insertAdjacentHTML('beforeend','<p class="hint">Nothing to suggest yet.</p>');return}
 const t=stTopic,items=itemsOfTopic(t);const w=(TMETA[t]||{}).w;
+const mm=t.startsWith('Muscle: ')?MUS.find(m=>m.n===t.slice(8)):null;if(mm){B.appendChild(musCard(mm,why));return}
 const root=document.createElement('div');root.className='stu';
 const flagged=new Set([...Object.keys(LOG),...Object.keys(FLAGS)]);const ord=sh([...items]).sort((a,b)=>(flagged.has(b.id)?1:0)-(flagged.has(a.id)?1:0));const seenE=new Set();const know=[];ord.forEach(x=>{const key=(x.e||'').slice(0,60);if(!x.e||seenE.has(key))return;seenE.add(key);know.push(x)});
 let h=`<h3 style="font-size:22px;margin:14px 0 2px">${esc(t)}</h3><p class="hint" style="margin:0 0 6px">${w!=null&&W[w]?`<span class="tag alt" style="border-left:3px solid ${wkc(w)}">${esc(W[w])}</span> `:''}${esc(why)}</p>`;
@@ -1636,6 +1640,13 @@ const oth=document.createElement('div');root.appendChild(oth);
 B.appendChild(root);
 $('stQuiz').onclick=()=>{const qs=items.filter(x=>x.t&&!['card','typed'].includes(x.t));if(!qs.length)return;begin(sh([...qs]).slice(0,12),'full')};
 $('stOther').onclick=()=>{const ws=weakTopics(stTab).slice(0,6).filter(x=>x.topic!==t);oth.innerHTML=ws.length?'<p class="hint" style="margin-top:10px">Other weak topics:</p><div class="chips">'+ws.map(x=>`<button type="button" class="chip" data-tp="${esc(x.topic)}">${esc(x.topic)}</button>`).join('')+'</div>':'<p class="hint">No other weak topics yet.</p>';oth.onclick=e=>{const b=e.target.closest('button[data-tp]');if(b){stTopic=b.dataset.tp;stQuery='';studyPage()}}}}
+function musCard(m,why){const d=document.createElement('div');d.className='stu';const li=a=>'<ul class="steps" style="margin:4px 0 12px">'+a.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ul>';
+const grp=g=>MUS.filter(y=>y.g===g).map(y=>`<button type="button" class="chip" data-mu="${esc(y.n)}" aria-pressed="${y===m}">${esc(y.n)}</button>`).join('');
+d.innerHTML=`<h3 style="font-size:24px;margin:14px 0 2px">${esc(m.n)}</h3>${why?`<p class="hint" style="margin:0 0 8px">${esc(why)}</p>`:''}<figure class="pic" style="margin:8px 0 14px"><img src="${LABIMG[m.img]}" alt="${esc(m.n)} diagram" style="max-height:420px;width:auto;max-width:100%;display:block;margin:0 auto;background:#fff;border-radius:10px"></figure>
+<h4 style="margin:0">Origin${m.o.length>1?'s':''}</h4>${li(m.o)}<h4 style="margin:0">Insertion${m.i.length>1?'s':''}</h4>${li(m.i)}<h4 style="margin:0">Action${m.a.length>1?'s':''}</h4>${li(m.a)}
+<div class="row" style="margin-top:6px"><button class="go" type="button" data-mq="1">Quiz me on this muscle</button></div>
+<details style="margin-top:16px"><summary class="hint" style="cursor:pointer">Browse other muscles</summary><p class="hint" style="margin:10px 0 4px">Upper torso (Lab 10)</p><div class="chips">${grp('upper')}</div><p class="hint" style="margin:10px 0 4px">Trunk and lower limbs (Lab 11)</p><div class="chips">${grp('lower')}</div></details>`;
+d.onclick=e=>{const b=e.target.closest('button[data-mu]');if(b){stTopic='Muscle: '+b.dataset.mu;stQuery='';studyPage();window.scrollTo({top:0});return}if(e.target.closest('button[data-mq]'))begin(musItems(MUSQ.filter(x=>x.mus===m)),'musc')};return d}
 $('stTabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(b){stTab=b.dataset.t;stTopic=null;studyPage()}};
 $('topicGo').onclick=()=>{stQuery=$('topicQ').value.trim();stTopic=null;stTab='all';showPage('study')};$('topicQ').onkeydown=e=>{if(e.key==='Enter')$('topicGo').click()};
 $('nextGo').onclick=()=>{stQuery='';stTopic=null;stTab='all';showPage('study')};
